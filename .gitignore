@@ -1,0 +1,6 @@
+lea_*/
+*.exe
+*.o
+*.ali
+obj/
+
