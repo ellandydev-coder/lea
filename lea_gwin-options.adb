@@ -1,8 +1,9 @@
-with LEA_Common.User_options;
+﻿with LEA_Common.User_options;
 
 with LEA_GWin.MDI_Child,
      LEA_GWin.Toolbars,
-     LEA_GWin.Tabs;
+     LEA_GWin.Tabs,
+     LEA_GWin.Language;
 
 with LEA_Resource_GUI;
 
@@ -25,6 +26,62 @@ package body LEA_GWin.Options is
     --
     box : Option_box_Type;
     candidate : Option_Pack_Type := options;
+    initial_lang : constant UI_Language_Type := options.ui_language;
+    --
+    procedure Refresh_Dialog_Labels (Lang : UI_Language_Type) is
+    begin
+      case Lang is
+        when Spanish =>
+          box.Text ("Opciones Generales");
+          box.Group_Backup.Text ("Copia de seguridad");
+          box.Backup_none_button.Text ("Ninguna");
+          box.Backup_bak_button.Text ("Simple (.bak)");
+          box.Group_color_theme.Text ("Tema de color");
+          box.Group_Language.Text ("Idioma");
+          box.Auto_Insert_Check_Box.Text ("Auto-insertar () y """"");
+          box.Smart_Editor_Check_Box.Text ("Editor Inteligente");
+          box.IDOK.Text ("Aceptar");
+          box.IDCANCEL.Text ("Cancelar");
+        when English =>
+          box.Text ("General Options");
+          box.Group_Backup.Text ("Backup");
+          box.Backup_none_button.Text ("None");
+          box.Backup_bak_button.Text ("Simple (.bak)");
+          box.Group_color_theme.Text ("Color theme");
+          box.Group_Language.Text ("Language");
+          box.Auto_Insert_Check_Box.Text ("Auto-insert for () and """"");
+          box.Smart_Editor_Check_Box.Text ("Smart Editor");
+          box.IDOK.Text ("OK");
+          box.IDCANCEL.Text ("Cancel");
+      end case;
+    end Refresh_Dialog_Labels;
+    --
+    procedure On_Language_Select (Window : in out GWindows.Base.Base_Window_Type'Class) is
+      pragma Unreferenced (Window);
+      Sel_Text : constant GString := box.Language_list_box.Text;
+      New_Lang : UI_Language_Type;
+    begin
+      if Sel_Text = "" then
+        return;
+      end if;
+
+      if Sel_Text = "Español" or Sel_Text = "Spanish" then
+        New_Lang := Spanish;
+      else
+        New_Lang := English;
+      end if;
+
+      if options.ui_language /= New_Lang then
+        options.ui_language   := New_Lang;
+        candidate.ui_language := New_Lang;
+
+        -- 1. Traduce etiquetas sin tocar la lista del combo
+        Refresh_Dialog_Labels (New_Lang);
+
+        -- 2. Traduce la barra principal del editor
+        LEA_GWin.Language.Apply_Language (main);
+      end if;
+    end On_Language_Select;
     --
     procedure Set_Data is
       use GWin_Util;
@@ -38,15 +95,28 @@ package body LEA_GWin.Options is
       --
       box.Backup_none_button.State (boolean_to_state (candidate.backup = none));
       box.Backup_bak_button.State  (boolean_to_state (candidate.backup = bak));
-      --  Fill the drop-down list.
+      --  Temas de color
       for t in Color_Theme_Type loop
         box.Color_theme_list_box.Add (Nice_Image (t));
       end loop;
       box.Color_theme_list_box.Text (Nice_Image (candidate.color_theme));
+
+      --  Lista fija autodescriptiva para evitar parpadeos de vaciado (.Clear)
+      box.Language_list_box.Add ("English");
+      box.Language_list_box.Add ("Español");
+
+      case candidate.ui_language is
+        when English => box.Language_list_box.Text ("English");
+        when Spanish => box.Language_list_box.Text ("Español");
+      end case;
+
+      Refresh_Dialog_Labels (candidate.ui_language);
+      box.Language_list_box.On_Selection_Change_Handler (On_Language_Select'Unrestricted_Access);
     end Set_Data;
     --
     procedure Get_Data (Window : in out GWindows.Base.Base_Window_Type'Class) is
       use GWindows.Buttons, GWindows.Message_Boxes;
+      Sel : constant GString := box.Language_list_box.Text;
     begin
       candidate.indentation      := Integer'Wide_Value (box.Indentation_edit_box.Text);
       candidate.tab_width        := Integer'Wide_Value (box.Tab_width_edit_box.Text);
@@ -60,6 +130,12 @@ package body LEA_GWin.Options is
         candidate.backup := bak;
       end if;
       candidate.color_theme := Nice_Value (box.Color_theme_list_box.Text);
+
+      if Sel = "Español" or Sel = "Spanish" then
+        candidate.ui_language := Spanish;
+      else
+        candidate.ui_language := English;
+      end if;
     exception
       when others =>
         Message_Box
@@ -81,13 +157,16 @@ package body LEA_GWin.Options is
           icons_redrawing := options.color_theme /= candidate.color_theme;
           options := candidate;
           Apply_Main_Options (main);
+          LEA_GWin.Language.Apply_Language (main);
           if icons_redrawing then
             main.Message_Panel.Message_List.Redraw_Icons;
-            --  Some details like the wrench are theme-dependent.
           end if;
         end if;
-      when others   =>
-        null;  --  Contains the IDCANCEL case
+      when others =>
+        if options.ui_language /= initial_lang then
+          options.ui_language := initial_lang;
+          LEA_GWin.Language.Apply_Language (main);
+        end if;
     end case;
   end On_General_Options;
 
@@ -134,13 +213,12 @@ package body LEA_GWin.Options is
           options := candidate;
           Apply_Main_Options (main);
         end if;
-      when others   =>
-        null;  --  Contains the IDCANCEL case
+      when others =>
+        null;
     end case;
   end On_HAC_Options;
 
   procedure Apply_Main_Options (main : in out LEA_GWin.MDI_Main.MDI_Main_Type) is
-    --
     procedure Apply_Changes_to_Child (Window : GWindows.Base.Pointer_To_Base_Window_Class) is
       use LEA_GWin.MDI_Child;
     begin

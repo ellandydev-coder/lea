@@ -3,6 +3,7 @@ with LEA_Common.Syntax,
 
 with LEA_GWin.Check_Changed_Files,
      LEA_GWin.Embedded_Texts,
+     LEA_GWin.Language,
      LEA_GWin.MDI_Child,
      LEA_GWin.Messages.IO_Pipe,
      LEA_GWin.Modal_Dialogs,
@@ -342,6 +343,7 @@ package body LEA_GWin.MDI_Main is
        IDM_MRU_5,       IDM_MRU_6,       IDM_MRU_7,       IDM_MRU_8,
        IDM_MRU_9
       );
+    LEA_GWin.Language.Apply_Language (Window);
 
     --  ** Other resources
     Window.Folders_Images.Create
@@ -406,13 +408,7 @@ package body LEA_GWin.MDI_Main is
     Window.Accept_File_Drag_And_Drop;
     Window.record_dimensions := True;
     --
-    begin
-      Window.Task_bar_gadget.Set_Progress_State (Window, No_Progress);
-      Window.Task_bar_gadget_ok := True;
-    exception
-      when Taskbar_Interface_Not_Supported =>
-        Window.Task_bar_gadget_ok := False;
-    end;
+    Window.Task_bar_gadget_ok := False;
     Window.search_box.Create_as_Search_Box (Window);
     GWindows.Timers.Set_Timer (Window, search_box_timer_id,           100);
     GWindows.Timers.Set_Timer (Window, file_synch_timer_id,           1000);
@@ -636,6 +632,8 @@ package body LEA_GWin.MDI_Main is
         LEA_GWin.Options.On_General_Options (Window);
       when IDM_HAC_options =>
         LEA_GWin.Options.On_HAC_Options (Window);
+      when IDM_Language_options =>
+        LEA_GWin.Language.On_Language_Options (Window);
       when IDM_ABOUT =>
         Modal_Dialogs.Show_About_Box (Window);
       when IDM_Quick_Help =>
@@ -803,6 +801,7 @@ package body LEA_GWin.MDI_Main is
       begin
         Update_MRU_Menu (cw.mdi_root.MRU, cw.menu.Popup_0001);
         Update_View_Menu (cw.menu.Main, options);
+        LEA_GWin.Language.Apply_Language_Child (cw.menu);
         --  Update_Toolbar_Menu(cw.View_menu, cw.MDI_Root.Floating_toolbars);
       end;
     end if;

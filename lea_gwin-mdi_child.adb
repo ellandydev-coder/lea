@@ -3,6 +3,7 @@ with LEA_Common.Syntax,
      LEA_Common.Color_Themes;
 
 with LEA_GWin.Alire,
+     LEA_GWin.Language,
      LEA_GWin.Messages,
      LEA_GWin.Modal_Dialogs,
      LEA_GWin.Options,
@@ -339,6 +340,7 @@ package body LEA_GWin.MDI_Child is
     Window.Dock_Children;
 
     LEA_Resource_GUI.Create_Full_Menu (Window.menu);
+    LEA_GWin.Language.Apply_Language_Child (Window.menu);
     --  The list of MDI open children will appear below
     --  the menu indicated with Window_Menu (should be the one with Cascade/Tile/...).
     Window.MDI_Menu (Window.menu.Main, Window_Menu => 7);

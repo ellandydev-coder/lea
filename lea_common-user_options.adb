@@ -86,6 +86,8 @@ package body LEA_Common.User_options is
                 opt.smart_editor := Boolean'Wide_Value (s);
               when level_for_remarks =>
                 opt.level_for_remarks := HAC_Sys.Defs.Remark_Level'Wide_Value (s);
+              when ui_language =>
+                opt.ui_language := UI_Language_Type'Wide_Value (s);
             end case;
           end;
         exception
@@ -159,6 +161,8 @@ package body LEA_Common.User_options is
               R (opt.smart_editor'Wide_Image);
             when level_for_remarks =>
               R (opt.level_for_remarks'Wide_Image);
+            when ui_language =>
+              R (opt.ui_language'Wide_Image);
           end case;
         end;
       end loop;

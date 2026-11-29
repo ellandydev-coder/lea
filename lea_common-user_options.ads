@@ -21,6 +21,8 @@ package LEA_Common.User_options is
 
   type Backup_mode is (none, bak);
 
+  type UI_Language_Type is (English, Spanish);
+
   --  The GUI-agnostic part of user options are stored in this record
   --
   type Option_Pack_Type is record
@@ -58,6 +60,9 @@ package LEA_Common.User_options is
     --
     --  HAC options
     level_for_remarks : HAC_Sys.Defs.Remark_Level := 1;
+    --
+    --  Language
+    ui_language       : UI_Language_Type := Spanish;
   end record;
 
   --  Global options
@@ -88,7 +93,8 @@ package LEA_Common.User_options is
      mru1, mru2, mru3, mru4, mru5, mru6, mru7, mru8, mru9,
      ada_files_filter,
      smart_editor,
-     level_for_remarks);
+     level_for_remarks,
+     ui_language);
 
   --  On Windows "vanilla", persistence is done usually through the registry.
   --  On Linux or Gtk (any platform) persistence is done usually in a config file.

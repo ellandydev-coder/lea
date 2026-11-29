@@ -1,4 +1,4 @@
-#ifndef IDC_STATIC
+﻿#ifndef IDC_STATIC
 #define IDC_STATIC (-1)
 #endif
 
@@ -124,3 +124,5 @@
 #define Remarks_Level_2_Button                  40120
 #define IDM_HAC_options                         40121
 #define IDM_Alire_Mode                          40122
+
+#define Language_list_box                       40123

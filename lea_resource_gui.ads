@@ -1,4 +1,4 @@
----------------------------------------------------------------------------
+﻿---------------------------------------------------------------------------
 --  GUI contents of resource script file: LEA.rc
 --  Transcription time: 2026/05/01  16:05:49
 --  GWenerator project file: lea.gwen
@@ -242,7 +242,7 @@ package LEA_Resource_GUI is
        resize      : in     Boolean := False  --  optionally resize Window as designed
      );
 
-  type Option_box_Type is new Window_Type with record
+type Option_box_Type is new Window_Type with record
 
     --  Label: 0
     Indentation_edit_box : Edit_Box_Type;
@@ -256,13 +256,15 @@ package LEA_Resource_GUI is
     Ada_file_extension_edit_box : Edit_Box_Type;
     Group_color_theme : Group_Box_Type;
     Color_theme_list_box : Drop_Down_List_Box_Type;
+    Group_Language : Group_Box_Type;
+    Language_list_box : Drop_Down_List_Box_Type;
     Group_Backup : Group_Box_Type;
     Backup_none_button : Radio_Button_Type;
     Backup_bak_button : Radio_Button_Type;
-    IDCANCEL : Dialog_Button_Type;    --  Closes parent window after click
-    IDCANCEL_permanent : Button_Type;  --  Doesn't close parent window after click
-    IDOK : Default_Dialog_Button_Type;    --  Closes parent window after click
-    IDOK_permanent : Default_Button_Type;  --  Doesn't close parent window after click
+    IDCANCEL : Dialog_Button_Type;
+    IDCANCEL_permanent : Button_Type;
+    IDOK : Default_Dialog_Button_Type;
+    IDOK_permanent : Default_Button_Type;
   end record; -- Option_box_Type
 
   --  Dialog at resource line 332
@@ -491,7 +493,7 @@ package LEA_Resource_GUI is
     Authors : constant String := "Gautier de Montmollin";
     FileDescription : constant String := "LEA - a Lightweight Editor for Ada - Free, MIT license";
     FileVersion : constant String := "0.94";
-    LegalCopyright : constant String := "Copyright � Gautier de Montmollin 2017 .. 2026";
+    LegalCopyright : constant String := "Copyright © Gautier de Montmollin 2017 .. 2026";
     ProductName : constant String := "LEA";
     Translation : constant := 1033;
   end Version_info;
@@ -554,6 +556,7 @@ package LEA_Resource_GUI is
   IDM_RECOMPRESS_ARCHIVE          : constant :=  40043;
   IDM_EXTRACT                     : constant :=  40044;
   IDM_General_options             : constant :=  40045;
+  IDM_Language_options            : constant :=  40047;
   IDM_Find                        : constant :=  40046;
   IDM_MRU_2                       : constant :=  40049;
   IDM_MRU_3                       : constant :=  40050;

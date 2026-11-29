@@ -1,4 +1,4 @@
----------------------------------------------------------------------------
+ï»¿---------------------------------------------------------------------------
 --  GUI contents of resource script file: LEA.rc
 --  Transcription time: 2026/05/01  16:05:49
 --  GWenerator project file: lea.gwen
@@ -246,10 +246,6 @@ package body LEA_Resource_GUI is
   end Create_Full_Menu;  --  For type: Menu_MDI_Main_Type
 
   --  Dialog at resource line 245
-
-  --  Pre-Create operation to switch off default styles, or
-  --  add ones that are not in usual GWindows Create parameters.
-  --
   procedure On_Pre_Create (Window    : in out About_box_Type;
                            dwStyle   : in out Interfaces.C.unsigned;
                            dwExStyle : in out Interfaces.C.unsigned)
@@ -261,16 +257,14 @@ package body LEA_Resource_GUI is
     dwStyle := dwStyle and not WS_SYSMENU;
   end On_Pre_Create;
 
-  --    a) Create_As_Dialog & create all contents -> ready-to-use dialog
-  --
   procedure Create_Full_Dialog
      (Window      : in out About_box_Type;
       Parent      : in out GWindows.Base.Base_Window_Type'Class;
       Title       : in     GString := "About LEA";
-      Left        : in     Integer := Use_Default;  --  Default = as designed
-      Top         : in     Integer := Use_Default;  --  Default = as designed
-      Width       : in     Integer := Use_Default;  --  Default = as designed
-      Height      : in     Integer := Use_Default;  --  Default = as designed
+      Left        : in     Integer := Use_Default;
+      Top         : in     Integer := Use_Default;
+      Width       : in     Integer := Use_Default;
+      Height      : in     Integer := Use_Default;
       Help_Button : in     Boolean := False;
       Is_Dynamic  : in     Boolean := False)
   is
@@ -298,13 +292,10 @@ package body LEA_Resource_GUI is
     Create_Contents (Window, True);
   end Create_Full_Dialog;  --  About_box_Type
 
-  --    b) Create all contents, not the window itself (must be
-  --        already created) -> can be used in/as any kind of window.
-  --
   procedure Create_Contents
       (Window      : in out About_box_Type;
-       for_dialog  : in     Boolean;          --  True: buttons do close the window
-       resize      : in     Boolean := False  --  optionally resize Window as designed
+       for_dialog  : in     Boolean;
+       resize      : in     Boolean := False
      )
   is
     x, y, w, h : Integer;
@@ -320,7 +311,7 @@ package body LEA_Resource_GUI is
     Dlg_to_Scn (110, 14, 165, 8, x, y, w, h);
     Create_Label (Window, "LEA - a Lightweight Editor for Ada", x, y, w, h, GWindows.Static_Controls.Left, None);
     Dlg_to_Scn (110, 29, 165, 8, x, y, w, h);
-    Create (Window.Copyright_label, Window, "Copyright © Gautier de Montmollin 2017 .. 2071", x, y, w, h, GWindows.Static_Controls.Left, None, ID => Copyright_label);
+    Create (Window.Copyright_label, Window, "Copyright  Gautier de Montmollin 2017 .. 2071", x, y, w, h, GWindows.Static_Controls.Left, None, ID => Copyright_label);
     Dlg_to_Scn (110, 44, 120, 8, x, y, w, h);
     Create_Label (Window, "MIT Open Source License", x, y, w, h, GWindows.Static_Controls.Left, None);
     Dlg_to_Scn (110, 61, 30, 8, x, y, w, h);
@@ -350,41 +341,32 @@ package body LEA_Resource_GUI is
     Dlg_to_Scn (23, 179, 170, 8, x, y, w, h);
     Create (Window.ResEdit_URL, Window, "ResEdit", x, y, w, h, GWindows.Static_Controls.Left, None, ID => ResEdit_URL);
     Dlg_to_Scn (87, 201, 115, 19, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.IDOK, Window, "Close", x, y, w, h, ID => IDOK);
     Create (Window.IDOK_permanent, Window, "Close", x, y, w, h, ID => IDOK);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.IDOK_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.IDOK);
     end if;
     Dlg_to_Scn (5, 201, 44, 19, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.Credits_Button, Window, "Credits", x, y, w, h, ID => Credits_Button);
     Create (Window.Credits_Button_permanent, Window, "Credits", x, y, w, h, ID => Credits_Button);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.Credits_Button_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.Credits_Button);
     end if;
   end Create_Contents;  --  About_box_Type
 
   --  Dialog at resource line 272
-
-  --    a) Create_As_Dialog & create all contents -> ready-to-use dialog
-  --
   procedure Create_Full_Dialog
      (Window      : in out Credits_Box_Type;
       Parent      : in out GWindows.Base.Base_Window_Type'Class;
       Title       : in     GString := "Credits";
-      Left        : in     Integer := Use_Default;  --  Default = as designed
-      Top         : in     Integer := Use_Default;  --  Default = as designed
-      Width       : in     Integer := Use_Default;  --  Default = as designed
-      Height      : in     Integer := Use_Default;  --  Default = as designed
+      Left        : in     Integer := Use_Default;
+      Top         : in     Integer := Use_Default;
+      Width       : in     Integer := Use_Default;
+      Height      : in     Integer := Use_Default;
       Help_Button : in     Boolean := False;
       Is_Dynamic  : in     Boolean := False)
   is
@@ -412,13 +394,10 @@ package body LEA_Resource_GUI is
     Create_Contents (Window, True);
   end Create_Full_Dialog;  --  Credits_Box_Type
 
-  --    b) Create all contents, not the window itself (must be
-  --        already created) -> can be used in/as any kind of window.
-  --
   procedure Create_Contents
       (Window      : in out Credits_Box_Type;
-       for_dialog  : in     Boolean;          --  True: buttons do close the window
-       resize      : in     Boolean := False  --  optionally resize Window as designed
+       for_dialog  : in     Boolean;
+       resize      : in     Boolean := False
      )
   is
     x, y, w, h : Integer;
@@ -434,23 +413,16 @@ package body LEA_Resource_GUI is
     Dlg_to_Scn (25, 18, 260, 8, x, y, w, h);
     Create_Label (Window, "Nicolas Pinault (DrPi)", x, y, w, h, GWindows.Static_Controls.Left, None);
     Dlg_to_Scn (107, 177, 88, 19, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.IDOK, Window, "Close", x, y, w, h, ID => IDOK);
     Create (Window.IDOK_permanent, Window, "Close", x, y, w, h, ID => IDOK);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.IDOK_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.IDOK);
     end if;
   end Create_Contents;  --  Credits_Box_Type
 
   --  Dialog at resource line 285
-
-  --  Pre-Create operation to switch off default styles, or
-  --  add ones that are not in usual GWindows Create parameters.
-  --
   procedure On_Pre_Create (Window    : in out Go_to_line_box_Type;
                            dwStyle   : in out Interfaces.C.unsigned;
                            dwExStyle : in out Interfaces.C.unsigned)
@@ -462,16 +434,14 @@ package body LEA_Resource_GUI is
     dwStyle := dwStyle and not WS_SYSMENU;
   end On_Pre_Create;
 
-  --    a) Create_As_Dialog & create all contents -> ready-to-use dialog
-  --
   procedure Create_Full_Dialog
      (Window      : in out Go_to_line_box_Type;
       Parent      : in out GWindows.Base.Base_Window_Type'Class;
       Title       : in     GString := "Go to line...";
-      Left        : in     Integer := Use_Default;  --  Default = as designed
-      Top         : in     Integer := Use_Default;  --  Default = as designed
-      Width       : in     Integer := Use_Default;  --  Default = as designed
-      Height      : in     Integer := Use_Default;  --  Default = as designed
+      Left        : in     Integer := Use_Default;
+      Top         : in     Integer := Use_Default;
+      Width       : in     Integer := Use_Default;
+      Height      : in     Integer := Use_Default;
       Help_Button : in     Boolean := False;
       Is_Dynamic  : in     Boolean := False)
   is
@@ -499,13 +469,10 @@ package body LEA_Resource_GUI is
     Create_Contents (Window, True);
   end Create_Full_Dialog;  --  Go_to_line_box_Type
 
-  --    b) Create all contents, not the window itself (must be
-  --        already created) -> can be used in/as any kind of window.
-  --
   procedure Create_Contents
       (Window      : in out Go_to_line_box_Type;
-       for_dialog  : in     Boolean;          --  True: buttons do close the window
-       resize      : in     Boolean := False  --  optionally resize Window as designed
+       for_dialog  : in     Boolean;
+       resize      : in     Boolean := False
      )
   is
     x, y, w, h : Integer;
@@ -519,34 +486,24 @@ package body LEA_Resource_GUI is
     Dlg_to_Scn (23, 12, 80, 14, x, y, w, h);
     Create (Window.Line_value_box, Window, "", x, y, w, h, Horizontal_Scroll => True, Read_Only => False, ID => Line_value_box);
     Dlg_to_Scn (126, 25, 50, 17, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.IDCANCEL, Window, "Cancel", x, y, w, h, ID => IDCANCEL);
     Create (Window.IDCANCEL_permanent, Window, "Cancel", x, y, w, h, ID => IDCANCEL);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.IDCANCEL_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.IDCANCEL);
     end if;
     Dlg_to_Scn (126, 4, 50, 17, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.IDOK, Window, "Go !", x, y, w, h, ID => IDOK);
     Create (Window.IDOK_permanent, Window, "Go !", x, y, w, h, ID => IDOK);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.IDOK_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.IDOK);
     end if;
   end Create_Contents;  --  Go_to_line_box_Type
 
   --  Dialog at resource line 298
-
-  --  Pre-Create operation to switch off default styles, or
-  --  add ones that are not in usual GWindows Create parameters.
-  --
   procedure On_Pre_Create (Window    : in out HAC_example_box_Type;
                            dwStyle   : in out Interfaces.C.unsigned;
                            dwExStyle : in out Interfaces.C.unsigned)
@@ -558,16 +515,14 @@ package body LEA_Resource_GUI is
     dwStyle := dwStyle and not WS_SYSMENU;
   end On_Pre_Create;
 
-  --    a) Create_As_Dialog & create all contents -> ready-to-use dialog
-  --
   procedure Create_Full_Dialog
      (Window      : in out HAC_example_box_Type;
       Parent      : in out GWindows.Base.Base_Window_Type'Class;
       Title       : in     GString := "HAC Ada source code samples";
-      Left        : in     Integer := Use_Default;  --  Default = as designed
-      Top         : in     Integer := Use_Default;  --  Default = as designed
-      Width       : in     Integer := Use_Default;  --  Default = as designed
-      Height      : in     Integer := Use_Default;  --  Default = as designed
+      Left        : in     Integer := Use_Default;
+      Top         : in     Integer := Use_Default;
+      Width       : in     Integer := Use_Default;
+      Height      : in     Integer := Use_Default;
       Help_Button : in     Boolean := False;
       Is_Dynamic  : in     Boolean := False)
   is
@@ -595,13 +550,10 @@ package body LEA_Resource_GUI is
     Create_Contents (Window, True);
   end Create_Full_Dialog;  --  HAC_example_box_Type
 
-  --    b) Create all contents, not the window itself (must be
-  --        already created) -> can be used in/as any kind of window.
-  --
   procedure Create_Contents
       (Window      : in out HAC_example_box_Type;
-       for_dialog  : in     Boolean;          --  True: buttons do close the window
-       resize      : in     Boolean := False  --  optionally resize Window as designed
+       for_dialog  : in     Boolean;
+       resize      : in     Boolean := False
      )
   is
     x, y, w, h : Integer;
@@ -621,41 +573,32 @@ package body LEA_Resource_GUI is
     Dlg_to_Scn (144, 22, 319, 137, x, y, w, h);
     Create (Window.Zipped_file_box, Window, x, y, w, h, Multiple, Report_View, No_Sorting, False, Align_Left);
     Dlg_to_Scn (352, 166, 50, 16, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.IDOK, Window, "OK", x, y, w, h, ID => IDOK);
     Create (Window.IDOK_permanent, Window, "OK", x, y, w, h, ID => IDOK);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.IDOK_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.IDOK);
     end if;
     Dlg_to_Scn (413, 166, 50, 16, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.IDCANCEL, Window, "Cancel", x, y, w, h, ID => IDCANCEL);
     Create (Window.IDCANCEL_permanent, Window, "Cancel", x, y, w, h, ID => IDCANCEL);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.IDCANCEL_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.IDCANCEL);
     end if;
   end Create_Contents;  --  HAC_example_box_Type
 
   --  Dialog at resource line 314
-
-  --    a) Create_As_Dialog & create all contents -> ready-to-use dialog
-  --
   procedure Create_Full_Dialog
      (Window      : in out Option_box_Type;
       Parent      : in out GWindows.Base.Base_Window_Type'Class;
       Title       : in     GString := "General Options";
-      Left        : in     Integer := Use_Default;  --  Default = as designed
-      Top         : in     Integer := Use_Default;  --  Default = as designed
-      Width       : in     Integer := Use_Default;  --  Default = as designed
-      Height      : in     Integer := Use_Default;  --  Default = as designed
+      Left        : in     Integer := Use_Default;
+      Top         : in     Integer := Use_Default;
+      Width       : in     Integer := Use_Default;
+      Height      : in     Integer := Use_Default;
       Help_Button : in     Boolean := False;
       Is_Dynamic  : in     Boolean := False)
   is
@@ -683,13 +626,10 @@ package body LEA_Resource_GUI is
     Create_Contents (Window, True);
   end Create_Full_Dialog;  --  Option_box_Type
 
-  --    b) Create all contents, not the window itself (must be
-  --        already created) -> can be used in/as any kind of window.
-  --
   procedure Create_Contents
       (Window      : in out Option_box_Type;
-       for_dialog  : in     Boolean;          --  True: buttons do close the window
-       resize      : in     Boolean := False  --  optionally resize Window as designed
+       for_dialog  : in     Boolean;
+       resize      : in     Boolean := False
      )
   is
     x, y, w, h : Integer;
@@ -720,10 +660,19 @@ package body LEA_Resource_GUI is
     Create_Label (Window, "Ada file extensions", x, y, w, h, GWindows.Static_Controls.Left, None);
     Dlg_to_Scn (84, 74, 213, 15, x, y, w, h);
     Create (Window.Ada_file_extension_edit_box, Window, "", x, y, w, h, Horizontal_Scroll => True, Read_Only => False, ID => Ada_file_extension_edit_box);
-    Dlg_to_Scn (6, 127, 291, 28, x, y, w, h);
+
+    --  Marco y combo de Color theme (izquierda)
+    Dlg_to_Scn (6, 127, 142, 34, x, y, w, h);
     Create (Window.Group_color_theme, Window, "Color theme", x, y, w, h);
-    Dlg_to_Scn (61, 138, 152, 20, x, y, w, h);
+    Dlg_to_Scn (14, 139, 126, 20, x, y, w, h);
     Create (Window.Color_theme_list_box, Window, x, y, w, h, False, ID => Color_theme_list_box);
+
+    --  Marco y combo de Language (derecha, espejo de Color theme)
+    Dlg_to_Scn (154, 127, 143, 34, x, y, w, h);
+    Create (Window.Group_Language, Window, "Language", x, y, w, h);
+    Dlg_to_Scn (162, 139, 126, 20, x, y, w, h);
+    Create (Window.Language_list_box, Window, x, y, w, h, False, ID => 40123);
+
     Dlg_to_Scn (6, 96, 291, 28, x, y, w, h);
     Create (Window.Group_Backup, Window, "Backup", x, y, w, h);
     Dlg_to_Scn (15, 108, 43, 11, x, y, w, h);
@@ -731,41 +680,32 @@ package body LEA_Resource_GUI is
     Dlg_to_Scn (80, 108, 91, 11, x, y, w, h);
     Create (Window.Backup_bak_button, Window, "Simple (.bak)", x, y, w, h, ID => Backup_bak_button);
     Dlg_to_Scn (247, 168, 50, 19, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.IDCANCEL, Window, "Cancel", x, y, w, h, ID => IDCANCEL);
     Create (Window.IDCANCEL_permanent, Window, "Cancel", x, y, w, h, ID => IDCANCEL);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.IDCANCEL_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.IDCANCEL);
     end if;
     Dlg_to_Scn (192, 168, 50, 19, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.IDOK, Window, "OK", x, y, w, h, ID => IDOK);
     Create (Window.IDOK_permanent, Window, "OK", x, y, w, h, ID => IDOK);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.IDOK_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.IDOK);
     end if;
   end Create_Contents;  --  Option_box_Type
 
   --  Dialog at resource line 339
-
-  --    a) Create_As_Dialog & create all contents -> ready-to-use dialog
-  --
   procedure Create_Full_Dialog
      (Window      : in out HAC_Option_Box_Type;
       Parent      : in out GWindows.Base.Base_Window_Type'Class;
       Title       : in     GString := "HAC Ada Compiler Options";
-      Left        : in     Integer := Use_Default;  --  Default = as designed
-      Top         : in     Integer := Use_Default;  --  Default = as designed
-      Width       : in     Integer := Use_Default;  --  Default = as designed
-      Height      : in     Integer := Use_Default;  --  Default = as designed
+      Left        : in     Integer := Use_Default;
+      Top         : in     Integer := Use_Default;
+      Width       : in     Integer := Use_Default;
+      Height      : in     Integer := Use_Default;
       Help_Button : in     Boolean := False;
       Is_Dynamic  : in     Boolean := False)
   is
@@ -793,13 +733,10 @@ package body LEA_Resource_GUI is
     Create_Contents (Window, True);
   end Create_Full_Dialog;  --  HAC_Option_Box_Type
 
-  --    b) Create all contents, not the window itself (must be
-  --        already created) -> can be used in/as any kind of window.
-  --
   procedure Create_Contents
       (Window      : in out HAC_Option_Box_Type;
-       for_dialog  : in     Boolean;          --  True: buttons do close the window
-       resize      : in     Boolean := False  --  optionally resize Window as designed
+       for_dialog  : in     Boolean;
+       resize      : in     Boolean := False
      )
   is
     x, y, w, h : Integer;
@@ -817,34 +754,24 @@ package body LEA_Resource_GUI is
     Dlg_to_Scn (100, 19, 43, 11, x, y, w, h);
     Create (Window.Remarks_Level_2_Button, Window, "Level 2", x, y, w, h, ID => Remarks_Level_2_Button);
     Dlg_to_Scn (247, 168, 50, 19, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.IDCANCEL, Window, "Cancel", x, y, w, h, ID => IDCANCEL);
     Create (Window.IDCANCEL_permanent, Window, "Cancel", x, y, w, h, ID => IDCANCEL);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.IDCANCEL_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.IDCANCEL);
     end if;
     Dlg_to_Scn (192, 168, 50, 19, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.IDOK, Window, "OK", x, y, w, h, ID => IDOK);
     Create (Window.IDOK_permanent, Window, "OK", x, y, w, h, ID => IDOK);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.IDOK_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.IDOK);
     end if;
   end Create_Contents;  --  HAC_Option_Box_Type
 
   --  Dialog at resource line 352
-
-  --  Pre-Create operation to switch off default styles, or
-  --  add ones that are not in usual GWindows Create parameters.
-  --
   procedure On_Pre_Create (Window    : in out Progress_box_Type;
                            dwStyle   : in out Interfaces.C.unsigned;
                            dwExStyle : in out Interfaces.C.unsigned)
@@ -856,16 +783,14 @@ package body LEA_Resource_GUI is
     dwStyle := dwStyle and not WS_SYSMENU;
   end On_Pre_Create;
 
-  --    a) Create_As_Dialog & create all contents -> ready-to-use dialog
-  --
   procedure Create_Full_Dialog
      (Window      : in out Progress_box_Type;
       Parent      : in out GWindows.Base.Base_Window_Type'Class;
       Title       : in     GString := "HAC Virtual Machine is running...";
-      Left        : in     Integer := Use_Default;  --  Default = as designed
-      Top         : in     Integer := Use_Default;  --  Default = as designed
-      Width       : in     Integer := Use_Default;  --  Default = as designed
-      Height      : in     Integer := Use_Default;  --  Default = as designed
+      Left        : in     Integer := Use_Default;
+      Top         : in     Integer := Use_Default;
+      Width       : in     Integer := Use_Default;
+      Height      : in     Integer := Use_Default;
       Help_Button : in     Boolean := False;
       Is_Dynamic  : in     Boolean := False)
   is
@@ -893,13 +818,10 @@ package body LEA_Resource_GUI is
     Create_Contents (Window, True);
   end Create_Full_Dialog;  --  Progress_box_Type
 
-  --    b) Create all contents, not the window itself (must be
-  --        already created) -> can be used in/as any kind of window.
-  --
   procedure Create_Contents
       (Window      : in out Progress_box_Type;
-       for_dialog  : in     Boolean;          --  True: buttons do close the window
-       resize      : in     Boolean := False  --  optionally resize Window as designed
+       for_dialog  : in     Boolean;
+       resize      : in     Boolean := False
      )
   is
     x, y, w, h : Integer;
@@ -917,30 +839,24 @@ package body LEA_Resource_GUI is
     Dlg_to_Scn (3, 7, 99, 55, x, y, w, h);
     Create (Window.Group_VM_Inter, Window, "Interpreter control", x, y, w, h);
     Dlg_to_Scn (16, 26, 70, 19, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.Stop_VM_Button, Window, "Stop", x, y, w, h, ID => Stop_VM_Button);
     Create (Window.Stop_VM_Button_permanent, Window, "Stop", x, y, w, h, ID => Stop_VM_Button);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.Stop_VM_Button_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.Stop_VM_Button);
     end if;
   end Create_Contents;  --  Progress_box_Type
 
   --  Dialog at resource line 367
-
-  --    a) Create_As_Dialog & create all contents -> ready-to-use dialog
-  --
   procedure Create_Full_Dialog
      (Window      : in out Reload_Files_Box_Type;
       Parent      : in out GWindows.Base.Base_Window_Type'Class;
       Title       : in     GString := "Files externally changed on disk";
-      Left        : in     Integer := Use_Default;  --  Default = as designed
-      Top         : in     Integer := Use_Default;  --  Default = as designed
-      Width       : in     Integer := Use_Default;  --  Default = as designed
-      Height      : in     Integer := Use_Default;  --  Default = as designed
+      Left        : in     Integer := Use_Default;
+      Top         : in     Integer := Use_Default;
+      Width       : in     Integer := Use_Default;
+      Height      : in     Integer := Use_Default;
       Help_Button : in     Boolean := False;
       Is_Dynamic  : in     Boolean := False)
   is
@@ -968,13 +884,10 @@ package body LEA_Resource_GUI is
     Create_Contents (Window, True);
   end Create_Full_Dialog;  --  Reload_Files_Box_Type
 
-  --    b) Create all contents, not the window itself (must be
-  --        already created) -> can be used in/as any kind of window.
-  --
   procedure Create_Contents
       (Window      : in out Reload_Files_Box_Type;
-       for_dialog  : in     Boolean;          --  True: buttons do close the window
-       resize      : in     Boolean := False  --  optionally resize Window as designed
+       for_dialog  : in     Boolean;
+       resize      : in     Boolean := False
      )
   is
     x, y, w, h : Integer;
@@ -990,52 +903,40 @@ package body LEA_Resource_GUI is
     Dlg_to_Scn (18, 23, 414, 108, x, y, w, h);
     Create (Window.Changed_Files_List, Window, x, y, w, h, Multiple, Report_View, No_Sorting, False, Align_Left);
     Dlg_to_Scn (18, 134, 88, 18, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.Select_All_Button, Window, "Check all", x, y, w, h, ID => Select_All_Button);
     Create (Window.Select_All_Button_permanent, Window, "Check all", x, y, w, h, ID => Select_All_Button);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.Select_All_Button_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.Select_All_Button);
     end if;
     Dlg_to_Scn (111, 134, 88, 18, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.Unselect_All_Button, Window, "Uncheck all", x, y, w, h, ID => Unselect_All_Button);
     Create (Window.Unselect_All_Button_permanent, Window, "Uncheck all", x, y, w, h, ID => Unselect_All_Button);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.Unselect_All_Button_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.Unselect_All_Button);
     end if;
     Dlg_to_Scn (140, 162, 170, 23, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.IDOK, Window, "Reload checked items", x, y, w, h, ID => IDOK);
     Create (Window.IDOK_permanent, Window, "Reload checked items", x, y, w, h, ID => IDOK);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.IDOK_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.IDOK);
     end if;
   end Create_Contents;  --  Reload_Files_Box_Type
 
   --  Dialog at resource line 383
-
-  --    a) Create_As_Dialog & create all contents -> ready-to-use dialog
-  --
   procedure Create_Full_Dialog
      (Window      : in out Search_box_Type;
       Parent      : in out GWindows.Base.Base_Window_Type'Class;
       Title       : in     GString := "Search";
-      Left        : in     Integer := Use_Default;  --  Default = as designed
-      Top         : in     Integer := Use_Default;  --  Default = as designed
-      Width       : in     Integer := Use_Default;  --  Default = as designed
-      Height      : in     Integer := Use_Default;  --  Default = as designed
+      Left        : in     Integer := Use_Default;
+      Top         : in     Integer := Use_Default;
+      Width       : in     Integer := Use_Default;
+      Height      : in     Integer := Use_Default;
       Help_Button : in     Boolean := False;
       Is_Dynamic  : in     Boolean := False)
   is
@@ -1063,13 +964,10 @@ package body LEA_Resource_GUI is
     Create_Contents (Window, True);
   end Create_Full_Dialog;  --  Search_box_Type
 
-  --    b) Create all contents, not the window itself (must be
-  --        already created) -> can be used in/as any kind of window.
-  --
   procedure Create_Contents
       (Window      : in out Search_box_Type;
-       for_dialog  : in     Boolean;          --  True: buttons do close the window
-       resize      : in     Boolean := False  --  optionally resize Window as designed
+       for_dialog  : in     Boolean;
+       resize      : in     Boolean := False
      )
   is
     x, y, w, h : Integer;
@@ -1089,69 +987,51 @@ package body LEA_Resource_GUI is
     Dlg_to_Scn (63, 30, 160, 15, x, y, w, h);
     Create (Window.Model_replace_box, Window, "", x, y, w, h, False, ID => Model_replace_box);
     Dlg_to_Scn (149, 143, 74, 17, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.Close_search_box, Window, "Close", x, y, w, h, ID => Close_search_box);
     Create (Window.Close_search_box_permanent, Window, "Close", x, y, w, h, ID => Close_search_box);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.Close_search_box_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.Close_search_box);
     end if;
     Dlg_to_Scn (11, 53, 58, 18, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.Find_next_button, Window, "Find next", x, y, w, h, ID => Find_next_button);
     Create (Window.Find_next_button_permanent, Window, "Find next", x, y, w, h, ID => Find_next_button);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.Find_next_button_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.Find_next_button);
     end if;
     Dlg_to_Scn (82, 53, 58, 18, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.Find_previous_button, Window, "Find previous", x, y, w, h, ID => Find_previous_button);
     Create (Window.Find_previous_button_permanent, Window, "Find previous", x, y, w, h, ID => Find_previous_button);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.Find_previous_button_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.Find_previous_button);
     end if;
     Dlg_to_Scn (165, 53, 58, 18, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.Find_all_button, Window, "Find all", x, y, w, h, ID => Find_all_button);
     Create (Window.Find_all_button_permanent, Window, "Find all", x, y, w, h, ID => Find_all_button);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.Find_all_button_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.Find_all_button);
     end if;
     Dlg_to_Scn (20, 82, 110, 18, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.Replace_and_find_next_button, Window, "Replace and find next", x, y, w, h, ID => Replace_and_find_next_button);
     Create (Window.Replace_and_find_next_button_permanent, Window, "Replace and find next", x, y, w, h, ID => Replace_and_find_next_button);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.Replace_and_find_next_button_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.Replace_and_find_next_button);
     end if;
     Dlg_to_Scn (165, 82, 58, 18, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.Replace_all_button, Window, "Replace all", x, y, w, h, ID => Replace_all_button);
     Create (Window.Replace_all_button_permanent, Window, "Replace all", x, y, w, h, ID => Replace_all_button);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.Replace_all_button_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.Replace_all_button);
     end if;
     Dlg_to_Scn (11, 112, 81, 11, x, y, w, h);
@@ -1161,10 +1041,6 @@ package body LEA_Resource_GUI is
   end Create_Contents;  --  Search_box_Type
 
   --  Dialog at resource line 405
-
-  --  Pre-Create operation to switch off default styles, or
-  --  add ones that are not in usual GWindows Create parameters.
-  --
   procedure On_Pre_Create (Window    : in out String_Prompt_Type;
                            dwStyle   : in out Interfaces.C.unsigned;
                            dwExStyle : in out Interfaces.C.unsigned)
@@ -1176,16 +1052,14 @@ package body LEA_Resource_GUI is
     dwStyle := dwStyle and not WS_SYSMENU;
   end On_Pre_Create;
 
-  --    a) Create_As_Dialog & create all contents -> ready-to-use dialog
-  --
   procedure Create_Full_Dialog
      (Window      : in out String_Prompt_Type;
       Parent      : in out GWindows.Base.Base_Window_Type'Class;
       Title       : in     GString := "String_Prompt Title";
-      Left        : in     Integer := Use_Default;  --  Default = as designed
-      Top         : in     Integer := Use_Default;  --  Default = as designed
-      Width       : in     Integer := Use_Default;  --  Default = as designed
-      Height      : in     Integer := Use_Default;  --  Default = as designed
+      Left        : in     Integer := Use_Default;
+      Top         : in     Integer := Use_Default;
+      Width       : in     Integer := Use_Default;
+      Height      : in     Integer := Use_Default;
       Help_Button : in     Boolean := False;
       Is_Dynamic  : in     Boolean := False)
   is
@@ -1213,13 +1087,10 @@ package body LEA_Resource_GUI is
     Create_Contents (Window, True);
   end Create_Full_Dialog;  --  String_Prompt_Type
 
-  --    b) Create all contents, not the window itself (must be
-  --        already created) -> can be used in/as any kind of window.
-  --
   procedure Create_Contents
       (Window      : in out String_Prompt_Type;
-       for_dialog  : in     Boolean;          --  True: buttons do close the window
-       resize      : in     Boolean := False  --  optionally resize Window as designed
+       for_dialog  : in     Boolean;
+       resize      : in     Boolean := False
      )
   is
     x, y, w, h : Integer;
@@ -1235,25 +1106,19 @@ package body LEA_Resource_GUI is
     Dlg_to_Scn (7, 28, 362, 21, x, y, w, h);
     Create (Window.String_Prompt_Edit_Box, Window, "", x, y, w, h, Horizontal_Scroll => True, Read_Only => False, ID => String_Prompt_Edit_Box);
     Dlg_to_Scn (235, 54, 62, 18, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.IDOK, Window, "OK", x, y, w, h, ID => IDOK);
     Create (Window.IDOK_permanent, Window, "OK", x, y, w, h, ID => IDOK);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.IDOK_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.IDOK);
     end if;
     Dlg_to_Scn (307, 54, 62, 18, x, y, w, h);
-    --  Both versions of the button are created.
-    --  The more meaningful one is made visible, but this choice
-    --  can be reversed, for instance on a "Browse" button.
     Create (Window.IDCANCEL, Window, "Cancel", x, y, w, h, ID => IDCANCEL);
     Create (Window.IDCANCEL_permanent, Window, "Cancel", x, y, w, h, ID => IDCANCEL);
-    if for_dialog then  --  Hide the non-closing button
+    if for_dialog then
       Hide (Window.IDCANCEL_permanent);
-    else  --  Hide the closing button
+    else
       Hide (Window.IDCANCEL);
     end if;
   end Create_Contents;  --  String_Prompt_Type
@@ -1262,21 +1127,13 @@ package body LEA_Resource_GUI is
 
   --  ** Some helper utilities (body).
 
-  procedure Dlg_to_Scn (  --  Converts dialog coords to screen (pixel) coordinates.
+  procedure Dlg_to_Scn (
     xd, yd, wd, hd :  in Integer;
     xs, ys, ws, hs : out Integer)
   is
-    --  function GetDialogBaseUnits return Integer;
-    --  pragma Import (StdCall, GetDialogBaseUnits, "GetDialogBaseUnits");
-    --  baseunit, baseunitX, baseunitY: Integer;
     baseunitX : constant := 6;
     baseunitY : constant := 13;
   begin
-    --  baseunit := GetDialogBaseUnits; -- this gives X=8, Y=16 (SYSTEM font)
-    --  baseunitX := baseunit mod (2 ** 16);
-    --  baseunitY := baseunit  / (2 ** 16);
-    --  NB: the other way with MapDialogRect works only
-    --    by full moon, hence the user-defined units.
     xs := (xd * baseunitX) / 4;
     ws := (wd * baseunitX) / 4;
     ys := (yd * baseunitY) / 8;
@@ -1286,16 +1143,12 @@ package body LEA_Resource_GUI is
   package Common_Fonts is
     GUI_Font : GWindows.Drawing_Objects.Font_Type;
     URL_Font : GWindows.Drawing_Objects.Font_Type;
-    --  ^ These fonts are created once, at startup
-    --    it avoid GUI resource leak under Windows 95/98/ME
     procedure Create_Common_Fonts;
-    --  in initialisation part if this pkg becomes standalone
   end Common_Fonts;
 
   procedure Use_GUI_Font (Window : in out GWindows.Base.Base_Window_Type'Class)
   is
   begin
-    --  Use Standard Windows GUI font instead of system font
     GWindows.Base.Set_Font (Window, Common_Fonts.GUI_Font);
   end Use_GUI_Font;
 
@@ -1330,8 +1183,8 @@ package body LEA_Resource_GUI is
 
      Log_of_current_font : aliased LOGFONT;
 
-     subtype PVOID   is System.Address;                      --  winnt.h
-     subtype LPVOID  is PVOID;                               --  windef.h
+     subtype PVOID   is System.Address;
+     subtype LPVOID  is PVOID;
 
      function GetObject
        (hgdiobj   : GWindows.Types.Handle := GWindows.Drawing_Objects.Handle (GUI_Font);
@@ -1357,7 +1210,6 @@ package body LEA_Resource_GUI is
         GWindows.Drawing_Objects.Create_Font (URL_Font,
           "MS Sans Serif",
           14, Underline => True);
-            --  !! ^ Not so nice (non-unsharpened font, size ~..., color ?)
       else
         Log_of_current_font.lfUnderline := Interfaces.C.char'Val (1);
         GWindows.Drawing_Objects.Handle (URL_Font, CreateFontIndirect);
@@ -1368,7 +1220,5 @@ package body LEA_Resource_GUI is
 
 begin
   Common_Fonts.Create_Common_Fonts;
-
-  --  Last line of resource script file: 518
 
 end LEA_Resource_GUI;
