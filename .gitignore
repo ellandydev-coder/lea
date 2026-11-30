@@ -4,3 +4,7 @@ lea_*/
 *.ali
 obj/
 
+# Archivos generados por Alire (se regeneran con `alr build`)
+/alire/
+/config/
+
