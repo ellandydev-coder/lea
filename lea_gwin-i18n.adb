@@ -1,5 +1,11 @@
 with LEA_Resource_GUI;
 
+with GWindows.Base;
+with GWindows.GStrings;
+with GWindows.Types;
+
+with Interfaces.C;
+
 package body LEA_GWin.I18N is
 
   --  Constantes de caracteres de control y diacríticos
@@ -7,6 +13,7 @@ package body LEA_GWin.I18N is
   CR      : constant GCharacter := GCharacter'Val (13);
   LF      : constant GCharacter := GCharacter'Val (10);
   A_Acute : constant GCharacter := GCharacter'Val (16#E1#);
+  E_Acute : constant GCharacter := GCharacter'Val (16#E9#);
   I_Acute : constant GCharacter := GCharacter'Val (16#ED#);
   O_Acute : constant GCharacter := GCharacter'Val (16#F3#);
   N_Tilde : constant GCharacter := GCharacter'Val (16#F1#);
@@ -215,5 +222,181 @@ package body LEA_GWin.I18N is
         end case;
     end case;
   end Command_Text;
+
+  ---------------------------------------------------------
+  --  Traducción de los diálogos de recursos (About, ...) --
+  ---------------------------------------------------------
+
+  type Translation_Pair is record
+    En, Es : GString_Unbounded;
+  end record;
+
+  --  Textos tal como aparecen en lea.rc (clave: el texto en inglés).
+  Dialog_Translations : constant array (Positive range <>) of Translation_Pair :=
+    ((En => G2GU ("About LEA"),
+      Es => G2GU ("Acerca de LEA")),
+     (En => G2GU ("LEA - a Lightweight Editor for Ada"),
+      Es => G2GU ("LEA - un Editor Ligero para Ada")),
+     (En => G2GU ("MIT Open Source License"),
+      Es => G2GU ("Licencia de c" & O_Acute & "digo abierto MIT")),
+     (En => G2GU ("Version:"),
+      Es => G2GU ("Versi" & O_Acute & "n:")),
+     (En => G2GU ("Software made with the following free, open source components:"),
+      Es => G2GU ("Software realizado con los siguientes componentes libres y de c" &
+                  O_Acute & "digo abierto:")),
+     (En => G2GU ("GNAT - free Ada compiler"),
+      Es => G2GU ("GNAT - compilador Ada libre")),
+     (En => G2GU ("HAC Ada Compiler"),
+      Es => G2GU ("Compilador Ada HAC")),
+     (En => G2GU ("Close"),
+      Es => G2GU ("Cerrar")),
+     (En => G2GU ("Credits"),
+      Es => G2GU ("Cr" & E_Acute & "ditos")),
+     (En => G2GU ("Contributions"),
+      Es => G2GU ("Contribuciones")));
+
+  --  Colapsa los espacios repetidos y quita los de los extremos.
+  --  Los textos del recurso no siempre coinciden al carácter con los de
+  --  lea.rc (p. ej. "GNAT -  free Ada compiler" lleva dos espacios).
+  function Normalize (S : GString) return GString is
+    R       : GString (S'Range);
+    Last    : Natural := S'First - 1;
+    Pending : Boolean := False;
+  begin
+    for C of S loop
+      if C = ' ' then
+        Pending := Last >= S'First;
+      else
+        if Pending then
+          Last := Last + 1;
+          R (Last) := ' ';
+        end if;
+        Last := Last + 1;
+        R (Last) := C;
+        Pending := False;
+      end if;
+    end loop;
+    return R (S'First .. Last);
+  end Normalize;
+
+  function Dialog_Text
+    (English_Text : String;
+     Lang         : UI_Language_Type) return GString
+  is
+  begin
+    if Lang = Spanish then
+      for T of Dialog_Translations loop
+        if Normalize (GU2G (T.En)) = Normalize (S2G (English_Text)) then
+          return GU2G (T.Es);
+        end if;
+      end loop;
+    end if;
+    return S2G (English_Text);
+  end Dialog_Text;
+
+  function Version_Text
+    (V    : String;
+     Lang : UI_Language_Type) return GString
+  is
+  begin
+    case Lang is
+      when Spanish => return "versi" & O_Acute & "n: " & S2G (V);
+      when English => return "version: " & S2G (V);
+    end case;
+  end Version_Text;
+
+  function Built_As_Text
+    (Bits : Natural;
+     Lang : UI_Language_Type) return GString
+  is
+  begin
+    case Lang is
+      when Spanish =>
+        --  Corto a propósito: la etiqueta del recurso es estrecha.
+        return ", aplicaci" & O_Acute & "n de" &
+               GWindows.GStrings.To_GString_From_String (Natural'Image (Bits)) &
+               " bits.";
+      when English =>
+        return ", built as" &
+               GWindows.GStrings.To_GString_From_String (Natural'Image (Bits)) &
+               " bit app.";
+    end case;
+  end Built_As_Text;
+
+  procedure Translate_Dialog
+    (Dialog : in out GWindows.Base.Base_Window_Type'Class;
+     Lang   : in UI_Language_Type)
+  is
+    use Interfaces.C;
+    use type GWindows.Types.Handle;
+
+    GW_CHILD    : constant := 5;
+    GW_HWNDNEXT : constant := 2;
+
+    function GetWindow
+      (hWnd : GWindows.Types.Handle; uCmd : unsigned)
+       return GWindows.Types.Handle;
+    pragma Import (StdCall, GetWindow, "GetWindow");
+
+    function GetWindowTextLength
+      (hWnd : GWindows.Types.Handle) return int;
+    pragma Import (StdCall, GetWindowTextLength, "GetWindowTextLengthW");
+
+    function GetWindowText
+      (hWnd      : GWindows.Types.Handle;
+       lpString  : access GChar_C;
+       nMaxCount : int) return int;
+    pragma Import (StdCall, GetWindowText, "GetWindowTextW");
+
+    function SetWindowText
+      (hWnd     : GWindows.Types.Handle;
+       lpString : access GChar_C) return int;
+    pragma Import (StdCall, SetWindowText, "SetWindowTextW");
+
+    H     : GWindows.Types.Handle;
+    dummy : int;
+    pragma Unreferenced (dummy);
+  begin
+    if Lang /= Spanish then
+      return;
+    end if;
+    --  Recorremos los controles hijos del diálogo. No se usa
+    --  GWindows.Base.Enumerate_Children porque éste sólo devuelve los
+    --  controles que tienen un objeto GWindows asociado, y las etiquetas
+    --  estáticas del recurso (IDC_STATIC) no lo tienen.
+    H := GetWindow (GWindows.Base.Handle (Dialog), GW_CHILD);
+    while H /= GWindows.Types.Null_Handle loop
+      declare
+        Len : constant int := GetWindowTextLength (H);
+      begin
+        if Len > 0 then
+          declare
+            Buf : GString_C (0 .. size_t (Len + 1));
+            N   : int;
+          begin
+            N := GetWindowText (H, Buf (0)'Unchecked_Access, Len + 1);
+            declare
+              Current : constant GString :=
+                Interfaces.C.To_Ada (Buf (0 .. size_t (N)));
+            begin
+              for T of Dialog_Translations loop
+                if Normalize (GU2G (T.En)) = Normalize (Current) then
+                  declare
+                    New_Text : GString_C :=
+                      GWindows.GStrings.To_GString_C (GU2G (T.Es));
+                  begin
+                    dummy := SetWindowText
+                      (H, New_Text (New_Text'First)'Unchecked_Access);
+                  end;
+                  exit;
+                end if;
+              end loop;
+            end;
+          end;
+        end if;
+      end;
+      H := GetWindow (H, GW_HWNDNEXT);
+    end loop;
+  end Translate_Dialog;
 
 end LEA_GWin.I18N;

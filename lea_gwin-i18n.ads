@@ -1,4 +1,4 @@
-with GWindows;
+with GWindows.Base;
 with LEA_Common.User_options;
 
 package LEA_GWin.I18N is
@@ -24,5 +24,27 @@ package LEA_GWin.I18N is
   --  ninguna carpeta abierta (dos líneas separadas por CR+LF)
   function Project_Tree_Empty_Text
     (Lang : UI_Language_Type) return GString;
+
+  --  Traducción de una cadena de los diálogos de recursos (títulos,
+  --  etiquetas, botones...). Si no hay traducción, devuelve el original.
+  function Dialog_Text
+    (English_Text : String;
+     Lang         : UI_Language_Type) return GString;
+
+  --  "version: <V>" / "versión: <V>"
+  function Version_Text
+    (V    : String;
+     Lang : UI_Language_Type) return GString;
+
+  --  ", built as 64 bit app." / ", compilado como aplicación de 64 bits."
+  function Built_As_Text
+    (Bits : Natural;
+     Lang : UI_Language_Type) return GString;
+
+  --  Traduce los textos estáticos de un diálogo de recursos ya creado
+  --  (etiquetas, group boxes y botones), recorriendo sus controles.
+  procedure Translate_Dialog
+    (Dialog : in out GWindows.Base.Base_Window_Type'Class;
+     Lang   : in UI_Language_Type);
 
 end LEA_GWin.I18N;
