@@ -1,4 +1,5 @@
 ﻿with LEA_Common.Syntax;
+with LEA_Common.User_options;
 
 with LEA_GWin.MDI_Child;
 
@@ -123,8 +124,16 @@ package body LEA_GWin.Embedded_Texts is
   end Show_Embedded;
 
   procedure Show_Help (Main_Window : in out MDI_Main.MDI_Main_Type) is
+     use LEA_Common.User_options;
   begin
-    Show_Embedded (Main_Window, "lea_help.txt", "Help", Is_Help => True);
+     --  The quick help is embedded in the executable, in two languages.
+     if options.ui_language = Spanish then
+        Show_Embedded
+          (Main_Window, "lea_help_es.txt", "Ayuda", Is_Help => True);
+     else
+        Show_Embedded
+          (Main_Window, "lea_help.txt", "Help", Is_Help => True);
+     end if;
   end Show_Help;
 
   procedure Show_Sample (Main_Window : in out MDI_Main.MDI_Main_Type; Dir, Sample_Name : String) is

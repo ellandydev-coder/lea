@@ -1,0 +1,165 @@
+===================
+Ayuda rápida de LEA
+===================
+
+Esta ayuda rápida consiste en unas notas sueltas sobre funcionalidades
+de LEA que no se deducen de los menús.
+
+Windows
+=======
+
+  LEA es una aplicación multi-ventana. Cada ventana de editor está
+  incrustada en la ventana principal. Puedes cambiar de ventana con
+  Ctrl-Tab o mediante el menú "Ventana".
+
+Instalación
+===========
+
+  LEA es una aplicación portátil en el sentido de que se ejecuta sin
+  necesidad de ser instalada. No obstante, puedes instalarla, normalmente
+  en la carpeta C:\Program Files\LEA, si así lo deseas. Al contrario, si
+  quieres usar LEA dejando el menor número de rastros en el PC anfitrión,
+  incluyendo su registro (normalmente también ejecutarías LEA desde una
+  memoria USB), puedes crear un fichero llamado `lea.cfg` junto a
+  `lea.exe`. Entonces LEA se ejecutará en "modo sigiloso" y las opciones,
+  los tamaños de las ventanas y los nombres de los ficheros recientes se
+  guardarán en ese fichero.
+
+Visualización
+=============
+
+  Resaltado de las apariciones de las cadenas seleccionadas
+  =========================================================
+  Observarás que cuando seleccionas una parte del texto, las
+  apariciones de ese texto se resaltan igualmente. Hay unas pocas
+  reglas sobre este algoritmo:
+    - cuando se marca una palabra completa, sólo se resaltan las
+      palabras completas idénticas; esto es para mostrar únicamente
+      identificadores idénticos
+    - la función se desactiva automáticamente con selecciones que
+      abarcan varias líneas
+    - el resaltado se realiza sólo en una región de unos pocos cientos
+      de líneas alrededor de la selección, para evitar problemas de
+      sobreconsumo de tiempo en textos muy grandes
+
+
+Edición
+=======
+
+  Edición multilínea y selección rectangular con la tecla Alt
+  ===========================================================
+  LEA ofrece una función muy cómoda que no está ligada a ningún
+  comando de menú ni a ningún botón concreto: la edición multilínea.
+  Si pulsas la tecla Alt y luego seleccionas cualquier trozo de texto
+  con el ratón, observarás lo siguiente:
+    - el cursor se extiende verticalmente por todas las líneas
+      afectadas por la selección
+    - se selecciona un rectángulo de texto en lugar de todo el
+      texto entre la posición en la que se pulsó el botón
+      y la posición actual del puntero del ratón
+    - cualquier escritura se realiza en todas las líneas afectadas.
+
+  Esto es extremadamente útil para ajustar la sangría dentro de las
+  líneas, para eliminar contenido dentro de un rectángulo, o para
+  escribir contenido en un rango de líneas. Se puede usar, por ejemplo,
+  para transformar una enumeración en una sentencia case, escribiendo
+  "when " y "=>" en todos los casos diferentes; o para añadir ":=" en
+  un registro para inicializarlo, o en muchos casos en los que se
+  usaría en su lugar una operación de "Buscar y reemplazar", con
+  ciertas conjeturas, pruebas y errores y ajustes manuales.
+
+Integración con GNAT Studio
+===========================
+
+  Puede configurarse como editor externo de GNAT Studio.
+  Así se configura GNAT Studio:
+  1) Menú "Editar" -> "Preferencias...";
+  2) Desde ahí: "Editor", abajo: "Editores externos"
+        "Editor externo": personalizado
+        "Comando de editor personalizado": "[ruta]\lea.exe +%l %f"
+     El parámetro "+%l" desplazará la ventana del editor LEA
+     hasta la línea correspondiente.
+
+Actualizaciones
+===============
+
+Las nuevas versiones de LEA se pueden descargar en
+      http://l-e-a.sf.net/  (Fuentes y binarios)
+  o en
+      https://github.com/zertovitch/lea (Sólo fuentes)
+
+Ejecutar pequeños programas con HAC (el compilador Ada HAC)
+===========================================================
+
+LEA incluye un pequeño compilador Ada (HAC) que te permite
+ejecutar y probar prototipos, algoritmos, programas con aspecto de
+script, divertida o-serios, en un rápido ciclo
+construir--ejecutar--modificar.
+No hace falta esperar a los largos tiempos de compilación, binding y
+enlazado: con HAC, todo esto se hace en unos pocos milisegundos.
+
+Pulsa F4 para sólo construir;
+Pulsa F9 para construir y ejecutar - ¡that's it!
+
+  Ejemplos de HAC
+  ===============
+  Encontrarás ejemplos en el directorio "exm" del proyecto HAC (enlace
+  Web más abajo).
+  En particular:
+
+      hello.adb
+      ackermann.adb
+      anti_primes.adb
+      arguments.adb
+      barnes.adb
+      days_1901.adb
+      doors.adb
+      env.adb
+      file_copy.adb
+      file_read.adb
+      mandelbrot.adb
+      maze_gen.adb
+      merge_sort.adb
+      shell.adb
+      shell_sort.adb
+      strings_demo.adb
+      three_lakes_s.adb
+
+  Nota: parte de esos ejemplos están también embebidos dentro de LEA.
+  Así que no necesitas explorar el proyecto HAC ni descargar nada.
+  En la barra de menús de LEA, elige el menú "Acciones" y luego la
+  entrada "Ejemplo de código".
+  Aparecerá un cuadro con los ejemplos y su descripción.
+
+  El alcance de HAC
+  =================
+  El subconjunto del lenguaje Ada soportado por HAC es, hasta la
+  fecha, aproximadamente el "subconjunto de Pascal", más tasking, más
+  paquetes, menos punteros.
+  Desde otro punto de vista, HAC soporta Ada 83, menos punteros, menos
+  genéricos, menos tipos no restringidos, más unos pocos elementos de
+  Ada 95 y 2005.
+  Se soportan la recursión y las subprogramas anidados.
+
+  HAT
+  ===
+  HAC tiene un paquete incorporado de propósito general llamado HAT
+  (HAC Ada Toolbox).
+
+  El paquete HAT contiene tipos y subprogramas útiles para la E/S de
+  texto, la manipulación de cadenas, el cronometraje, el sistema
+  (llamadas, argumentos, variables de entorno, ...), y algunas
+  funciones matemáticas.
+
+  El paquete HAT está embebido en HAC, que a su vez está embebido en LEA.
+
+  Para asegurar la compatibilidad con otros compiladores Ada y para la
+  buena comprensión de HAT, hay una implementación *real* de HAT en Ada
+  disponible desde LEA.
+  Elige el menú "Acciones", luego la entrada "Ejemplo de código",
+  y después la elección de tópico "El paquete HAT - compatibilidad".
+
+  Los mismos ficheros (hat.ads y hat*.adb) también están disponibles en
+      http://hacadacompiler.sf.net/  (ver Download o Code)
+  o en
+      https://github.com/zertovitch/hac

@@ -33,5 +33,7 @@ begin
   for topic in Sample_Topic loop
     samples := samples & hac_samples_dir & sep & sample_directory (topic) & sep & "* ";
   end loop;
-  HAT.Shell_Execute (+"zipada -eps _lea_data_new.zip SciLexer.dll lea_help.txt " & samples);
+  HAT.Shell_Execute
+    (+"zipada -eps _lea_data_new.zip SciLexer.dll lea_help.txt lea_help_es.txt "
+     & samples);
 end Sample_catalogue;
