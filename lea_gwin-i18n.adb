@@ -4,6 +4,8 @@ package body LEA_GWin.I18N is
 
   --  Constantes de caracteres de control y diacríticos
   HTab    : constant GCharacter := GCharacter'Val (9);
+  CR      : constant GCharacter := GCharacter'Val (13);
+  LF      : constant GCharacter := GCharacter'Val (10);
   A_Acute : constant GCharacter := GCharacter'Val (16#E1#);
   I_Acute : constant GCharacter := GCharacter'Val (16#ED#);
   O_Acute : constant GCharacter := GCharacter'Val (16#F3#);
@@ -54,6 +56,18 @@ package body LEA_GWin.I18N is
       when English => return "Open &recent";
     end case;
   end Recent_Files_Title;
+
+  function Project_Tree_Empty_Text
+    (Lang : UI_Language_Type) return GString
+  is
+  begin
+    case Lang is
+      when Spanish =>
+        return "Ninguna carpeta abierta" & CR & LF & "Presiona Ctrl+O";
+      when English =>
+        return "No folder open" & CR & LF & "Press Ctrl+O";
+    end case;
+  end Project_Tree_Empty_Text;
 
   function Command_Text
     (ID   : Integer;

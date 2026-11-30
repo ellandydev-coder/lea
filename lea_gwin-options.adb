@@ -4,7 +4,8 @@ with LEA_GWin.MDI_Child,
      LEA_GWin.Toolbars,
      LEA_GWin.Tabs,
      LEA_GWin.Language,
-     LEA_GWin.I18N;
+     LEA_GWin.I18N,
+     LEA_GWin.Project_Tree;
 
 with LEA_Resource_GUI;
 
@@ -148,6 +149,11 @@ package body LEA_GWin.Options is
         Update_Child_Documents_Language (New_Lang);
         main.Update_Common_Menus;
         main.Update_Title;
+
+        --  The "no folder open" message of the project panel must follow
+        --  the selected language
+        LEA_GWin.Project_Tree.Refresh_Empty_State
+          (main.Project_Panel.Project_Tree);
       end if;
     end On_Language_Select;
 
@@ -252,6 +258,8 @@ package body LEA_GWin.Options is
           Update_Child_Documents_Language (initial_lang);
           main.Update_Common_Menus;
           main.Update_Title;
+          LEA_GWin.Project_Tree.Refresh_Empty_State
+            (main.Project_Panel.Project_Tree);
         end if;
 
         if options.color_theme /= initial_theme then

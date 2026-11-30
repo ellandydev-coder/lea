@@ -96,14 +96,16 @@ package body LEA_GWin.Sliding_Panels is
 
   overriding procedure On_Create (Window : in out Project_Panel_Type) is
     use GWindows.Base;
-    Tree_Hwnd : constant GWindows.Types.Handle :=
-      GWindows.Base.Handle (GWindows.Base.Base_Window_Type'Class (Window.Project_Tree));
+    Tree_Hwnd : GWindows.Types.Handle;
   begin
     Window.Dock (At_Left);
     Window.Splitter.Create (Window, At_Right, Width => 5);
     Window.Project_Tree.Create (Window, 1, 1, 20, 20, Lines_At_Root => False);
     Window.Project_Tree.Dock (Fill);
 
+    --  NB: the handle is only valid once the control has been created
+    Tree_Hwnd :=
+      GWindows.Base.Handle (GWindows.Base.Base_Window_Type'Class (Window.Project_Tree));
     Modernize_Tree (Tree_Hwnd);
     Window.Apply_Options;
 

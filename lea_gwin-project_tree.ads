@@ -15,6 +15,11 @@ package LEA_GWin.Project_Tree is
   procedure Show_Empty_State
     (Tree : in out GWindows.Common_Controls.Tree_View_Control_Type);
 
+  --  Actualiza el texto (idioma) y la posición (redimensionado) del estado
+  --  vacío, sin tocar el contenido del árbol
+  procedure Refresh_Empty_State
+    (Tree : in out GWindows.Common_Controls.Tree_View_Control_Type);
+
   --  Escanea y puebla el explorador con una ruta especifica
   procedure Populate_Explorer
     (Tree      : in out GWindows.Common_Controls.Tree_View_Control_Type;

@@ -7,6 +7,8 @@ with Interfaces.C;
 with Win32_Types;
 with System;
 with Ada.Unchecked_Conversion;
+with LEA_Common.User_options;
+with LEA_GWin.I18N;
 
 package body LEA_GWin.Project_Tree is
 
@@ -34,6 +36,7 @@ package body LEA_GWin.Project_Tree is
 
   WM_SETFONT         : constant unsigned := 16#0030#;
   WM_CTLCOLORSTATIC  : constant unsigned := 16#0138#;
+  WM_SIZE            : constant unsigned := 16#0005#;
   GWLP_WNDPROC       : constant int      := -4;
 
   function To_Handle is new Ada.Unchecked_Conversion
@@ -186,10 +189,81 @@ package body LEA_GWin.Project_Tree is
      lParam        : GWindows.Types.Lparam) return GWindows.Types.Lresult;
   pragma Import (StdCall, CallWindowProcW, "CallWindowProcW");
 
+  function SetWindowTextW
+    (hWnd   : GWindows.Types.Handle;
+     lpText : access constant GWindows.GChar_C) return Interfaces.C.long;
+  pragma Import (StdCall, SetWindowTextW, "SetWindowTextW");
+
+  function IsWindowVisible_API
+    (hWnd : GWindows.Types.Handle) return Interfaces.C.int;
+  pragma Import (StdCall, IsWindowVisible_API, "IsWindowVisible");
+
   Overlay_Label : GWindows.Types.Handle := GWindows.Types.Null_Handle;
   Dark_Brush    : GWindows.Types.Handle := GWindows.Types.Null_Handle;
   Modern_Font   : GWindows.Types.Handle := GWindows.Types.Null_Handle;
   Old_Tree_Proc : System.Address        := System.Null_Address;
+
+  --  Texto a mostrar cuando no hay ninguna carpeta abierta, en el idioma
+  --  elegido por el usuario
+  function Empty_Text return GWindows.GString is
+  begin
+    return LEA_GWin.I18N.Project_Tree_Empty_Text
+      (LEA_Common.User_options.options.ui_language);
+  end Empty_Text;
+
+  --  Copia una GString a un buffer C terminado en 0
+  procedure Copy_To_C
+    (Text   : GWindows.GString;
+     Target : access GWindows.GString_C)
+  is
+    Idx : Interfaces.C.size_t := 0;
+  begin
+    for I in Text'Range loop
+      Target (Idx) :=
+        GWindows.GChar_C'Val (GWindows.GCharacter'Pos (Text (I)));
+      Idx := Idx + 1;
+    end loop;
+    Target (Idx) := GWindows.GChar_C'Val (0);
+  end Copy_To_C;
+
+  --  Recalcula la posición del rótulo para centrarlo en el árbol
+  procedure Position_Overlay (Tree_Hwnd : GWindows.Types.Handle) is
+    Rect_Client : aliased RECT;
+    Ok          : int;
+    pragma Unreferenced (Ok);
+    W, H, Lb_W, Lb_H, Pos_X, Pos_Y : int;
+  begin
+    if Overlay_Label = GWindows.Types.Null_Handle then
+      return;
+    end if;
+
+    Ok := GetClientRect_API (Tree_Hwnd, Rect_Client'Unchecked_Access);
+    W := int (Rect_Client.Right - Rect_Client.Left);
+    H := int (Rect_Client.Bottom - Rect_Client.Top);
+
+    if W <= 0 then
+      W := 220;
+    end if;
+    if H <= 0 then
+      H := 400;
+    end if;
+
+    Lb_W  := int'Min (W - 10, 220);
+    if Lb_W < 40 then
+      Lb_W := W;
+    end if;
+    Lb_H  := 48;
+    Pos_X := (W - Lb_W) / 2;
+    Pos_Y := (H - Lb_H) / 2;
+    if Pos_X < 0 then
+      Pos_X := 0;
+    end if;
+    if Pos_Y < 0 then
+      Pos_Y := 0;
+    end if;
+
+    MoveWindow_API (Overlay_Label, Pos_X, Pos_Y, Lb_W, Lb_H, 1);
+  end Position_Overlay;
 
   function Tree_Subclass_Proc
     (hWnd   : GWindows.Types.Handle;
@@ -208,6 +282,7 @@ package body LEA_GWin.Project_Tree is
     Color_Text : constant unsigned := 16#008A8A8A#;
     Hdc        : GWindows.Types.Handle;
     dummy      : unsigned;
+    Result     : GWindows.Types.Lresult;
     pragma Unreferenced (dummy);
   begin
     if Msg = WM_CTLCOLORSTATIC then
@@ -217,7 +292,15 @@ package body LEA_GWin.Project_Tree is
       return Handle_To_Lresult (Dark_Brush);
     end if;
 
-    return CallWindowProcW (Old_Tree_Proc, hWnd, Msg, wParam, lParam);
+    Result := CallWindowProcW (Old_Tree_Proc, hWnd, Msg, wParam, lParam);
+
+    --  El rótulo del estado vacío es un control hijo: hay que recolocarlo
+    --  cada vez que cambia el tamaño del árbol
+    if Msg = WM_SIZE then
+      Position_Overlay (hWnd);
+    end if;
+
+    return Result;
   end Tree_Subclass_Proc;
 
   function G2S (G : GWindows.GString) return String is
@@ -344,53 +427,8 @@ package body LEA_GWin.Project_Tree is
        GWindows.GChar_C'Val (Character'Pos ('C')),
        GWindows.GChar_C'Val (0));
 
-    Empty_Text : aliased constant GWindows.GString_C :=
-      (GWindows.GChar_C'Val (Character'Pos ('N')),
-       GWindows.GChar_C'Val (Character'Pos ('i')),
-       GWindows.GChar_C'Val (Character'Pos ('n')),
-       GWindows.GChar_C'Val (Character'Pos ('g')),
-       GWindows.GChar_C'Val (Character'Pos ('u')),
-       GWindows.GChar_C'Val (Character'Pos ('n')),
-       GWindows.GChar_C'Val (Character'Pos ('a')),
-       GWindows.GChar_C'Val (Character'Pos (' ')),
-       GWindows.GChar_C'Val (Character'Pos ('c')),
-       GWindows.GChar_C'Val (Character'Pos ('a')),
-       GWindows.GChar_C'Val (Character'Pos ('r')),
-       GWindows.GChar_C'Val (Character'Pos ('p')),
-       GWindows.GChar_C'Val (Character'Pos ('e')),
-       GWindows.GChar_C'Val (Character'Pos ('t')),
-       GWindows.GChar_C'Val (Character'Pos ('a')),
-       GWindows.GChar_C'Val (Character'Pos (' ')),
-       GWindows.GChar_C'Val (Character'Pos ('a')),
-       GWindows.GChar_C'Val (Character'Pos ('b')),
-       GWindows.GChar_C'Val (Character'Pos ('i')),
-       GWindows.GChar_C'Val (Character'Pos ('e')),
-       GWindows.GChar_C'Val (Character'Pos ('r')),
-       GWindows.GChar_C'Val (Character'Pos ('t')),
-       GWindows.GChar_C'Val (Character'Pos ('a')),
-       GWindows.GChar_C'Val (13),
-       GWindows.GChar_C'Val (10),
-       GWindows.GChar_C'Val (Character'Pos ('P')),
-       GWindows.GChar_C'Val (Character'Pos ('r')),
-       GWindows.GChar_C'Val (Character'Pos ('e')),
-       GWindows.GChar_C'Val (Character'Pos ('s')),
-       GWindows.GChar_C'Val (Character'Pos ('i')),
-       GWindows.GChar_C'Val (Character'Pos ('o')),
-       GWindows.GChar_C'Val (Character'Pos ('n')),
-       GWindows.GChar_C'Val (Character'Pos ('a')),
-       GWindows.GChar_C'Val (Character'Pos (' ')),
-       GWindows.GChar_C'Val (Character'Pos ('C')),
-       GWindows.GChar_C'Val (Character'Pos ('t')),
-       GWindows.GChar_C'Val (Character'Pos ('r')),
-       GWindows.GChar_C'Val (Character'Pos ('l')),
-       GWindows.GChar_C'Val (Character'Pos ('+')),
-       GWindows.GChar_C'Val (Character'Pos ('O')),
-       GWindows.GChar_C'Val (0));
-
-    Rect_Client : aliased RECT;
-    Ok          : int;
-    pragma Unreferenced (Ok);
-    W, H, Lb_W, Lb_H, Pos_X, Pos_Y : int;
+    Empty_Text_G : constant GWindows.GString := Empty_Text;
+    C_Text       : aliased GWindows.GString_C (0 .. Empty_Text_G'Length);
   begin
     Apply_Dark_Palette (Tree_Hwnd);
     dummy := SendMessage_Simple (Tree_Hwnd, TVM_DELETEALLITEMS, 0, GWindows.Types.Null_Handle);
@@ -411,32 +449,18 @@ package body LEA_GWin.Project_Tree is
          Tree_Subclass_Proc'Address);
     end if;
 
-    Ok := GetClientRect_API (Tree_Hwnd, Rect_Client'Unchecked_Access);
-    W := int (Rect_Client.Right - Rect_Client.Left);
-    H := int (Rect_Client.Bottom - Rect_Client.Top);
-
-    if W <= 0 then
-      W := 220;
-    end if;
-    if H <= 0 then
-      H := 400;
-    end if;
-
-    Lb_W  := int'Min (W - 10, 220);
-    Lb_H  := 48;
-    Pos_X := (W - Lb_W) / 2;
-    Pos_Y := (H - Lb_H) / 2;
+    Copy_To_C (Empty_Text_G, C_Text'Unrestricted_Access);
 
     if Overlay_Label = GWindows.Types.Null_Handle then
       Overlay_Label := CreateWindowExW
         (dwExStyle    => 0,
          lpClassName  => Class_Static (0)'Unrestricted_Access,
-         lpWindowName => Empty_Text (0)'Unrestricted_Access,
+         lpWindowName => C_Text (0)'Unrestricted_Access,
          dwStyle      => WS_CHILD or WS_VISIBLE or SS_CENTER,
-         X            => Pos_X,
-         Y            => Pos_Y,
-         nWidth       => Lb_W,
-         nHeight      => Lb_H,
+         X            => 0,
+         Y            => 0,
+         nWidth       => 220,
+         nHeight      => 48,
          hWndParent   => Tree_Hwnd,
          hMenu        => GWindows.Types.Null_Handle,
          hInstance    => GWindows.Types.Null_Handle,
@@ -446,10 +470,37 @@ package body LEA_GWin.Project_Tree is
         SendMessage_Font (Overlay_Label, WM_SETFONT, Modern_Font, 1);
       end if;
     else
-      MoveWindow_API (Overlay_Label, Pos_X, Pos_Y, Lb_W, Lb_H, 1);
+      dummy := SetWindowTextW (Overlay_Label, C_Text (0)'Unrestricted_Access);
       ShowWindow_API (Overlay_Label, 1);
     end if;
+
+    Position_Overlay (Tree_Hwnd);
   end Show_Empty_State;
+
+  procedure Refresh_Empty_State
+    (Tree : in out GWindows.Common_Controls.Tree_View_Control_Type)
+  is
+    Tree_Hwnd   : constant GWindows.Types.Handle :=
+      GWindows.Base.Handle (GWindows.Base.Base_Window_Type'Class (Tree));
+    Empty_Text_G : constant GWindows.GString := Empty_Text;
+    C_Text       : aliased GWindows.GString_C (0 .. Empty_Text_G'Length);
+    dummy        : Interfaces.C.long;
+    pragma Unreferenced (dummy);
+  begin
+    --  Nada que hacer si no hay rótulo (nunca se mostró el estado vacío)
+    if Overlay_Label = GWindows.Types.Null_Handle then
+      return;
+    end if;
+
+    --  Si hay un proyecto cargado, el árbol tiene contenido: no tocar
+    if IsWindowVisible_API (Overlay_Label) = 0 then
+      return;
+    end if;
+
+    Copy_To_C (Empty_Text_G, C_Text'Unrestricted_Access);
+    dummy := SetWindowTextW (Overlay_Label, C_Text (0)'Unrestricted_Access);
+    Position_Overlay (Tree_Hwnd);
+  end Refresh_Empty_State;
 
   procedure Add_Directory_Nodes
     (Tree_Hwnd : GWindows.Types.Handle;
@@ -522,6 +573,13 @@ package body LEA_GWin.Project_Tree is
     dummy       : long;
     pragma Unreferenced (dummy);
   begin
+    --  If the folder has disappeared, show the empty state instead of
+    --  leaving an unexplained empty tree
+    if not Dirs.Exists (Native_Root) then
+      Show_Empty_State (Tree);
+      return;
+    end if;
+
     if Overlay_Label /= GWindows.Types.Null_Handle then
       ShowWindow_API (Overlay_Label, 0);
     end if;

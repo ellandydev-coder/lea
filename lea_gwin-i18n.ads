@@ -20,4 +20,9 @@ package LEA_GWin.I18N is
   function Recent_Files_Title
     (Lang : UI_Language_Type) return GString;
 
+  --  Retorna el texto mostrado en el panel de proyecto cuando no hay
+  --  ninguna carpeta abierta (dos líneas separadas por CR+LF)
+  function Project_Tree_Empty_Text
+    (Lang : UI_Language_Type) return GString;
+
 end LEA_GWin.I18N;
