@@ -42,7 +42,7 @@ Menu_MDI_Child MENU
     {
         MENUITEM "&New\tCtrl+N", IDM_New_File
         MENUITEM "&Open...\tCtrl+O", IDM_Open_File
-        POPUP "Open &recent"
+        POPUP "Abrir &recientes"
         {
             MENUITEM "mru_1", IDM_MRU_1
             MENUITEM "mru_2", IDM_MRU_2
@@ -60,7 +60,7 @@ Menu_MDI_Child MENU
         MENUITEM "Sav&e all modified", IDM_Save_All
         MENUITEM "&Close\tCtrl+W / Ctrl+F4", IDM_Close
         MENUITEM SEPARATOR
-        MENUITEM "Open &Project", IDM_Open_Project, INACTIVE
+        MENUITEM "Open &Folder...", IDM_Open_Project
         MENUITEM SEPARATOR
         MENUITEM "&Quit\tAlt+F4", IDM__QUIT
     }
@@ -146,7 +146,7 @@ Menu_MDI_Main MENU
     {
         MENUITEM "&New\tCtrl+N", IDM_New_File
         MENUITEM "&Open...\tCtrl+O", IDM_Open_File
-        POPUP "Open &recent"
+        POPUP "Abrir &recientes"
         {
             MENUITEM "mru_1", IDM_MRU_1
             MENUITEM "mru_2", IDM_MRU_2
@@ -159,7 +159,7 @@ Menu_MDI_Main MENU
             MENUITEM "mru_9", IDM_MRU_9
         }
         MENUITEM SEPARATOR
-        MENUITEM "Open &Project", IDM_Open_Project, INACTIVE
+        MENUITEM "Open &Folder...", IDM_Open_Project
         MENUITEM SEPARATOR
         MENUITEM "&Quit\tCtrl+W / Alt+F4", IDM__QUIT
     }

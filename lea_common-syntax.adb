@@ -1,5 +1,7 @@
 with Ada.Wide_Characters.Handling;
 
+with LEA_Common.User_options;
+
 package body LEA_Common.Syntax is
 
   function Guess_syntax (file_name, custom_filter : UTF_16_String) return Syntax_type is
@@ -38,11 +40,12 @@ package body LEA_Common.Syntax is
   end Guess_syntax;
 
   function File_type_image (syn : Syntax_type) return UTF_16_String is
+    use LEA_Common.User_options;
   begin
     case syn is
-      when Undefined  => return "Text file";
-      when Ada_syntax => return "Ada file";
-      when GPR_syntax => return "GNAT project file";
+      when Undefined  => return Tr ("Text file", "Archivo de texto");
+      when Ada_syntax => return Tr ("Ada file", "Archivo Ada");
+      when GPR_syntax => return Tr ("GNAT project file", "Archivo de proyecto GNAT");
     end case;
   end File_type_image;
 

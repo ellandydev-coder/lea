@@ -48,4 +48,7 @@ package LEA_GWin.Tabs is
 
   procedure Update_Theme (Control : in out LEA_Tab_Bar_Type'Class);
 
+  --  Re-translates the context menu after a UI language change.
+  procedure Refresh_Language (Control : in out LEA_Tab_Bar_Type);
+
 end LEA_GWin.Tabs;

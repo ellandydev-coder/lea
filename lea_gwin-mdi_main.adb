@@ -1,4 +1,4 @@
-with LEA_Common.Syntax,
+﻿with LEA_Common.Syntax,
      LEA_Common.Color_Themes;
 
 with LEA_GWin.Check_Changed_Files,
@@ -8,6 +8,7 @@ with LEA_GWin.Check_Changed_Files,
      LEA_GWin.Messages.IO_Pipe,
      LEA_GWin.Modal_Dialogs,
      LEA_GWin.Options,
+     LEA_GWin.Project_Tree,
      LEA_GWin.Toolbars;
 
 with HAT;
@@ -17,6 +18,7 @@ with GWindows.Application,
      GWindows.Common_Dialogs,
      GWindows.Constants,
      GWindows.Cursors,
+     GWindows.GStrings,
      GWindows.Menus,
      GWindows.Message_Boxes,
      GWindows.Registry,
@@ -30,14 +32,21 @@ with Ada.Command_Line,
      Ada.Wide_Characters.Handling;
 with HAC_Sys.Librarian;
 with Win32_Types;
+with GNAT.OS_Lib;
+with System;
 
 package body LEA_GWin.MDI_Main is
 
   use type Scintilla.Position;
   use LEA_Common, LEA_GWin.MDI_Child;
   use GWindows.Base, GWindows.Menus;
+  use type LEA_Common.User_options.UI_Language_Type;
+  use type System.Address;
 
   options : LEA_Common.User_options.Option_Pack_Type renames LEA_Common.User_options.options;
+
+  function Tr (En, Es : Wide_String) return Wide_String
+    renames LEA_Common.User_options.Tr;
 
   procedure Focus_an_already_opened_window
     (Window       : in out MDI_Main_Type;
@@ -57,10 +66,8 @@ package body LEA_GWin.MDI_Main is
           if Equivalent (pw.ID, ID) then
             is_open := True;
             pw.Set_Foreground_Window;
-            --  Activate and focus on document already open in our app:
             Window.MDI_Active_Window (pw);
             pw.Focus;
-            --  Scintilla lines are 0-based:
             if Line > -1 then
               pw.editor.Set_Current_Line (Line);
             end if;
@@ -85,7 +92,7 @@ package body LEA_GWin.MDI_Main is
     if not decl (1).is_built_in then
       Window.Open_Child_Window_And_Load
         (S2G (HAT.To_String (decl (number).file_name)),
-         decl (number).line - 1,  --  Scintilla's lines are 0-based
+         decl (number).line - 1,
          decl (number).column - 1,
          decl (number).column - 1);
     end if;
@@ -95,7 +102,6 @@ package body LEA_GWin.MDI_Main is
   is
   begin
     if Any_Window /= null and then Any_Window.all in MDI_Child_Type'Class then
-      --  !! some content refresh, dbl buffering
       Any_Window.Redraw;
     end if;
   end Redraw_Child;
@@ -103,7 +109,6 @@ package body LEA_GWin.MDI_Main is
   procedure Redraw_all (Window : in out MDI_Main_Type) is
   begin
     Window.Redraw;
-    --  Redraw(Window.Tool_bar);
     MDI_Client_Window (Window).Enumerate_Children (Redraw_Child'Access);
   end Redraw_all;
 
@@ -127,12 +132,10 @@ package body LEA_GWin.MDI_Main is
     New_ID := (G2GU (full_name), G2GU (File_Title));
     Focus_an_already_opened_window (Window, New_ID, Line, Col_a, Col_z, is_open);
     if is_open then
-      return;        -- nothing to do, document already in a window
+      return;
     end if;
     New_Window := new MDI_Child_Type;
-    --  We do here like Excel or Word: close the unused blank window
     Window.Close_Initial_Document;
-    --
     Window.User_maximize_restore := False;
     New_Window.Create_LEA_MDI_Child (Window, New_ID);
     declare
@@ -149,7 +152,6 @@ package body LEA_GWin.MDI_Main is
           exit;
         end if;
       end loop;
-      --  This will put MRU item on top.
       Update_Common_Menus (Window, File_Name, mru_line);
     exception
       when Ada.Text_IO.Name_Error =>
@@ -163,11 +165,9 @@ package body LEA_GWin.MDI_Main is
       );
     New_Window.editor.Set_Scintilla_Syntax;
     New_Window.editor.Focus;
-    --  NB: Scintilla lines are 0-based
     if Line > -1 then
       New_Window.editor.Set_Current_Line (Line);
     elsif mru_line > -1 then
-      --  Set cursor position to memorized line number
       New_Window.editor.Set_Current_Line (mru_line);
     end if;
     if Col_a > -1 then
@@ -177,13 +177,21 @@ package body LEA_GWin.MDI_Main is
     end if;
     if file_loaded then
       New_Window.Set_Foreground_Window;
+
+      declare
+        File_Dir : constant String :=
+          Ada.Directories.Containing_Directory (native_name);
+      begin
+        LEA_GWin.Project_Tree.Populate_Explorer
+          (Window.Project_Panel.Project_Tree,
+           S2G (File_Dir));
+      end;
     else
       Message_Box
-        (Window, "Error", "File " & File_Name & " not found", Icon => Exclamation_Icon);
-      --  Remove tab (would be done by On_Close if ID.File_Name was
-      --  not erased before closing the subwindow).
+        (Window, Tr ("Error", "Error"),
+         Tr ("File ", "Archivo ") & File_Name & Tr (" not found", " no encontrado"),
+         Icon => Exclamation_Icon);
       Window.tab_bar.Delete_Tab (Window.tab_bar.Tab_Index (New_Window.ID));
-      --  Prevent MRU name addition:
       New_Window.ID.file_name := Null_GString_Unbounded;
       New_Window.Close;
     end if;
@@ -217,7 +225,7 @@ package body LEA_GWin.MDI_Main is
     if Position = 1 then
       Window.next_arg_start_line := arg_no_start_line;
     end if;
-    if Arg (Arg'First) = '+' then  --  Emacs syntax: +linenum filename
+    if Arg (Arg'First) = '+' then
       Window.next_arg_start_line := 0;
       for j in Arg'First + 1 .. Arg'Last loop
         if Arg (j) in '0' .. '9' then
@@ -225,7 +233,6 @@ package body LEA_GWin.MDI_Main is
             Window.next_arg_start_line * 10 +
               (Character'Pos (Arg (j)) - Character'Pos ('0'));
         else
-          --  Invalid number after '+'.
           Window.next_arg_start_line := arg_no_start_line;
           exit;
         end if;
@@ -233,13 +240,11 @@ package body LEA_GWin.MDI_Main is
     else
       Window.Open_Child_Window_And_Load
         (LEA_Common.To_UTF_16 (Arg),
-         Window.next_arg_start_line - 1);  --  NB: Scintilla lines are 0-based
+         Window.next_arg_start_line - 1);
       Window.next_arg_start_line := arg_no_start_line;
     end if;
   end Process_Argument;
 
-  --  Switch between Notepad and Studio views
-  --
   procedure Change_View (
         MDI_Main  : in out MDI_Main_Type;
         new_view  :        View_Mode_Type;
@@ -247,8 +252,6 @@ package body LEA_GWin.MDI_Main is
   )
   is
     old_view : constant View_Mode_Type := options.view_mode;
-    --  mem_sel_path: constant GString_Unbounded:= MDI_Child.selected_path;
-    --  sel_node: Tree_Item_Node;
   begin
     if old_view = new_view and not force then
       return;
@@ -257,8 +260,6 @@ package body LEA_GWin.MDI_Main is
     case new_view is
       when Notepad =>
         if old_view /= Notepad then
-          --  Remember tree portion before hiding for user
-          --  persistence and for next time we toggle back to Studio view.
           MDI_Main.Memorize_Splitters;
         end if;
         MDI_Main.Project_Panel.Width (0);
@@ -266,23 +267,15 @@ package body LEA_GWin.MDI_Main is
       when Studio =>
         MDI_Main.Project_Panel.Show;
     end case;
-    --  Call to On_Size for having splitters adjusted
     MDI_Main.On_Size (MDI_Main.Width, MDI_Main.Height);
-    --  (needed??) Update_display(MDI_Child, status_bar);
     case new_view is
       when Notepad =>
         null;
       when Studio =>
         null;
-          --  (tree) MDI_Child.Folder_Tree.Select_Item(sel_node);
-          --  (tree) Update_display(MDI_Child, node_selected); -- !! update done twice, once for remapping folders
-          --  (tree) MDI_Child.Folder_Tree.Expand(sel_node);
-          --  (tree) MDI_Child.Folder_Tree.Focus;
     end case;
   end Change_View;
 
-  --  Switch between HAC and real Ada toolsets
-  --
   procedure Change_Mode (
     MDI_Main  : in out MDI_Main_Type;
     new_mode  :        Toolset_mode_type
@@ -297,23 +290,17 @@ package body LEA_GWin.MDI_Main is
   file_synch_timer_id           : constant := 2;
   console_pipe_refresh_timer_id : constant := 3;
 
-  ---------------
-  -- On_Create --
-  ---------------
-
   procedure On_Create (Window : in out MDI_Main_Type) is
     use GWindows.Common_Controls, Ada.Command_Line;
     use LEA_Common.Color_Themes;
-    --
-    --  Replace LEA default values by system-dependent ones (here those of GWindows)
-    --
+
     procedure Replace_default (x : in out Integer) is
     begin
       if x = LEA_Common.User_options.use_default then
         x := GWindows.Constants.Use_Default;
       end if;
     end Replace_default;
-    --
+
     start_line : Integer := -1;
     use GWindows.Application, GWindows.Taskbar, GWindows.Image_Lists, LEA_Resource_GUI;
   begin
@@ -324,7 +311,7 @@ package body LEA_GWin.MDI_Main is
         (Name => options.mru (m).name,
          Line => options.mru (m).line);
     end loop;
-    --
+
     Replace_default (options.win_left);
     Replace_default (options.win_width);
     Replace_default (options.win_top);
@@ -333,8 +320,6 @@ package body LEA_GWin.MDI_Main is
     Small_Icon (Window, "LEA_Icon_Small");
     Large_Icon (Window, "AAA_Main_Icon");
 
-    --  ** Menus and accelerators:
-    --
     LEA_Resource_GUI.Create_Full_Menu (Window.Menu);
     MDI_Menu (Window, Window.Menu.Main, Window_Menu => 5);
     Accelerator_Table (Window, "Main_Menu");
@@ -343,20 +328,18 @@ package body LEA_GWin.MDI_Main is
        IDM_MRU_5,       IDM_MRU_6,       IDM_MRU_7,       IDM_MRU_8,
        IDM_MRU_9
       );
-    LEA_GWin.Language.Apply_Language (Window);
+    LEA_GWin.Language.Apply_Language (Window.Menu, Window);
 
-    --  ** Other resources
     Window.Folders_Images.Create
       (Num_resource (Folders_BMP), 16, Color_Option => Copy_From_Resource);
 
-    --  ** Main tool bar (New / Open / Save / ...) at top left of the main window:
     LEA_GWin.Toolbars.Init_Main_Tool_Bar (Window.Tool_Bar, Window);
-    --  ** Main's tab bar:
+
     Window.tab_bar.MDI_Parent := Window'Unrestricted_Access;
     Window.tab_bar.Create (Window, 0, 30, 10, 25);
     Window.tab_bar.Dock (GWindows.Base.At_Top);
     GWin_Util.Use_GUI_Font (Window.tab_bar);
-    --  Tool Tips for the Tab bar:
+
     Window.tab_bar.tips.Create (Window);
     Window.tab_bar.Set_Tool_Tips (Window.tab_bar.tips);
     GWin_Util.Use_GUI_Font (Window.tab_bar.tips);
@@ -365,21 +348,14 @@ package body LEA_GWin.MDI_Main is
        Reshow   => 0.1,
        Til_Hide => 5.0);
 
-    --  ** Sizeable panels. For a sketch, see the "Layout" sheet in lea_work.xls.
-    --
-    --    1) Left panel, with project or file tree:
-    --
     Window.Project_Panel.Splitter.MDI_Main := Window'Unrestricted_Access;
     Window.Project_Panel.Create (Window, 1, 1, 20, 20);
-    --
-    --    2) Bottom panel, with messages:
-    --
+    Window.Project_Panel.Project_Tree.Set_Image_List (Window.Folders_Images);
+
     Window.Message_Panel.Splitter.MDI_Main := Window'Unrestricted_Access;
     Window.Message_Panel.Message_List.mdi_main_parent := Window'Unrestricted_Access;
     Window.Message_Panel.Create (Window, 1, 1, 20, 80);
     Window.Message_Panel.Message_List.Set_Image_List (Small, Window.Folders_Images);
-
-    --  ** Resize according to options:
 
     if Screen_Visibility ((options.win_left, options.win_top)) = Good then
       Window.Left (options.win_left);
@@ -397,25 +373,24 @@ package body LEA_GWin.MDI_Main is
     LEA_GWin.Options.Apply_Main_Options (Window);
     Window.Show;
 
+    LEA_GWin.Project_Tree.Show_Empty_State (Window.Project_Panel.Project_Tree);
+
     if Argument_Count = 0 then
       On_File_New (Window, extra_first_doc => True);
-      --  ^ The MS Office-like first, empty document
     end if;
     for i in 1 .. Argument_Count loop
       Window.Process_Argument (i, Argument_Count, Argument (i));
     end loop;
-    --  Dropping files on the MDI background will trigger opening a document:
+
     Window.Accept_File_Drag_And_Drop;
     Window.record_dimensions := True;
-    --
+
     Window.Task_bar_gadget_ok := False;
     Window.search_box.Create_as_Search_Box (Window);
     GWindows.Timers.Set_Timer (Window, search_box_timer_id,           100);
     GWindows.Timers.Set_Timer (Window, file_synch_timer_id,           1000);
     GWindows.Timers.Set_Timer (Window, console_pipe_refresh_timer_id, 50);
 
-    --  Now we instruct the librarians of both HAC compilers
-    --  to use our special LEA-flavoured file catalogue:
     Window.lea_file_cat.mdi_parent := Window'Unchecked_Access;
     Window.lea_file_cat.extra_path := HAT.Null_VString;
     Window.BD.Set_File_Catalogue     (Window.lea_file_cat'Unchecked_Access);
@@ -441,11 +416,8 @@ package body LEA_GWin.MDI_Main is
     if Window.record_dimensions and
        not (Zoom (Window) or Is_Minimized (Window))
     then
-      --  ^ Avoids recording dimensions before restoring them
-      --   from previous session.
       options.win_left := Left;
       options.win_top  := Top;
-      --  Will remember position if moved, maximized and closed
     end if;
   end On_Move;
 
@@ -460,32 +432,19 @@ package body LEA_GWin.MDI_Main is
     list_h : constant Integer := Integer (options.message_list_portion * Float (h));
     use GWindows.Types;
   begin
-    --  Resize project tree and message list panels using the recorded proportions
-    --  This operation is reciprocal to Memorize_Splitters.
-    --
-    --  Adapt project tree size:
     case options.view_mode is
       when Notepad =>
-        --  Do nothing about project tree splitter: the panel is invisible and not used
         null;
       when Studio =>
         Window.Project_Panel.Location (Rectangle_Type'(0, 0, tree_w, h));
     end case;
     Window.Message_Panel.Location (Rectangle_Type'(0, h + tbh - list_h, w, h + tbh));
-    --  Call Dock_Children for the finishing touch...
     Window.Dock_Children;
     if Window.record_dimensions and not (Window.Zoom or Is_Minimized (Window)) then
-      --  ^ Avoids recording dimensions before restoring them
-      --   from previous session.
       options.win_width := Width;
       options.win_height := Height;
-      --  Will remember position if sized, maximized and closed
     end if;
   end On_Size;
-
-  -----------------
-  -- On_File_New --
-  -----------------
 
   New_MDI_window_counter : Natural := 0;
 
@@ -501,35 +460,25 @@ package body LEA_GWin.MDI_Main is
     end Suffix;
 
     New_Window : constant MDI_Child_Access := new MDI_Child_Type;
-    Untitled_N : constant GString := "Untitled" & Suffix;
+    Untitled_Base : constant GString :=
+      (if LEA_Common.User_options.options.ui_language = LEA_Common.User_options.Spanish
+       then ("Sin t" & GWindows.GCharacter'Val (16#ED#) & "tulo")
+       else "Untitled");
+    Untitled_N : constant GString := Untitled_Base & Suffix;
 
   begin
     New_Window.Extra_First_Doc := extra_first_doc;
     Window.User_maximize_restore := False;
     New_Window.Create_LEA_MDI_Child
       (Window,
-       (file_name  => Null_GString_Unbounded,  --  No file until first "Save".
+       (file_name  => Null_GString_Unbounded,
         short_name => G2GU (Untitled_N)));
 
-    --  Transfer user-defined default options:
-    --  New_Window.xxx.Opt:= Gen_Opt.Options_For_New;
-    --  Refresh_size_dependent_parameters(
-    --  New_Window.Draw_Control.Picture,
-    --  objects => True
-    --  );
-
     New_MDI_window_counter := New_MDI_window_counter + 1;
-
-    --  This is just to set the MRUs in the new window's menu:
     Window.Update_Common_Menus;
-    --
     New_Window.Finish_subwindow_opening;
     New_Window.editor.Focus;
   end On_File_New;
-
-  ------------------
-  -- On_File_Open --
-  ------------------
 
   procedure On_File_Open (MDI_Main : in out MDI_Main_Type) is
     File_Title : GString_Unbounded;
@@ -542,7 +491,7 @@ package body LEA_GWin.MDI_Main is
   begin
     GWindows.Common_Dialogs.Open_Files
       (MDI_Main,
-       "Open file(s)",
+       Tr ("Open file(s)", "Abrir archivo(s)"),
        File_Names,
        MDI_Main.text_files_filters,
        ".ad*",
@@ -557,6 +506,82 @@ package body LEA_GWin.MDI_Main is
     end if;
   end On_File_Open;
 
+  --------------------
+  -- On_Folder_Open --
+  --------------------
+
+  procedure On_Folder_Open (MDI_Main : in out MDI_Main_Type) is
+    use GNAT.OS_Lib;
+    Cmd_Args : Argument_List_Access;
+    Success  : Boolean;
+    Out_File : constant String := "selected_folder.tmp";
+  begin
+    --  Borrar residuo previo si existiese
+    if Ada.Directories.Exists (Out_File) then
+      Ada.Directories.Delete_File (Out_File);
+    end if;
+
+    --  Lanza el selector nativo y PowerShell escribe directo el resultado al archivo
+    Cmd_Args := Argument_String_To_List
+      ("-NoProfile -NonInteractive -Command " &
+       """Add-Type -AssemblyName System.Windows.Forms; " &
+       "$f = New-Object System.Windows.Forms.FolderBrowserDialog; " &
+       "$f.Description = 'Selecciona carpeta de proyecto'; " &
+       "if ($f.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { " &
+       "$f.SelectedPath | Set-Content -Path 'selected_folder.tmp' -NoNewline -Encoding UTF8 }""");
+
+    Spawn
+      (Program_Name => "powershell.exe",
+       Args         => Cmd_Args.all,
+       Success      => Success);
+
+    Free (Cmd_Args);
+
+    if Ada.Directories.Exists (Out_File) then
+      declare
+        use Ada.Text_IO;
+        F        : Ada.Text_IO.File_Type;
+        Raw_Path : String (1 .. 1024);
+        Last     : Natural := 0;
+      begin
+        Open (F, In_File, Out_File);
+        if not End_Of_File (F) then
+          Get_Line (F, Raw_Path, Last);
+        end if;
+        Close (F);
+        Ada.Directories.Delete_File (Out_File);
+
+        if Last > 0 then
+          declare
+            Clean_Path : constant String :=
+              Ada.Strings.Fixed.Trim (Raw_Path (1 .. Last), Ada.Strings.Both);
+            Folder_G   : constant GWindows.GString := S2G (Clean_Path);
+          begin
+            if Clean_Path'Length > 0 and then Ada.Directories.Exists (Clean_Path) then
+              if options.view_mode /= Studio then
+                Change_View (MDI_Main, Studio, force => True);
+              end if;
+
+              LEA_GWin.Project_Tree.Populate_Explorer
+                (MDI_Main.Project_Panel.Project_Tree,
+                 Folder_G);
+
+              MDI_Main.Project_File_Name := G2GU (Folder_G);
+              MDI_Main.Project_Short_Name :=
+                G2GU (S2G (Ada.Directories.Simple_Name (Clean_Path)));
+              Update_Title (MDI_Main);
+            end if;
+          end;
+        end if;
+      end;
+    end if;
+  exception
+    when others =>
+      if Ada.Directories.Exists (Out_File) then
+        Ada.Directories.Delete_File (Out_File);
+      end if;
+  end On_Folder_Open;
+
   procedure On_File_Drop (Window     : in out MDI_Main_Type;
                           File_Names : in     GWindows.Windows.Array_Of_File_Names) is
   begin
@@ -566,20 +591,15 @@ package body LEA_GWin.MDI_Main is
     end loop;
   end On_File_Drop;
 
-  ----------------------
-  -- My_MDI_Close_All --
-  ----------------------
-
   procedure My_MDI_Close_All (MDI_Main : in out MDI_Main_Type) is
 
     procedure My_Close_Win (Any_Window : GWindows.Base.Pointer_To_Base_Window_Class)
-    --  Enumeration call back to close MDI child windows
     is
     begin
       if Any_Window /= null
         and then Any_Window.all in MDI_Child_Type'Class
         and then MDI_Main.Success_in_enumerated_close
-      then  --  No [cancel] button was selected up to now.
+      then
         GWindows.Base.Close (Any_Window.all);
       end if;
     end My_Close_Win;
@@ -588,10 +608,6 @@ package body LEA_GWin.MDI_Main is
     MDI_Main.Success_in_enumerated_close := True;
     MDI_Client_Window (MDI_Main).Enumerate_Children (My_Close_Win'Unrestricted_Access);
   end My_MDI_Close_All;
-
-  --------------------
-  -- On_Menu_Select --
-  --------------------
 
   overriding procedure On_Menu_Select
     (Window : in out MDI_Main_Type;
@@ -607,14 +623,20 @@ package body LEA_GWin.MDI_Main is
       when IDM_New_File =>
         On_File_New (Window, extra_first_doc => False);
       when IDM_Open_File =>
-        On_File_Open (Window);
+        if GU2G (Window.Project_File_Name)'Length = 0 then
+          On_Folder_Open (Window);
+        else
+          On_File_Open (Window);
+        end if;
+      when IDM_Open_Project =>
+        On_Folder_Open (Window);
       when IDM_Web =>
         GWin_Util.Start (LEA_web_page);
       when IDM_QUIT  =>
         Close (Window);
       when IDM_Close =>
         if Window.Count_MDI_Children = 0 then
-          Close (Window);  --  Ctrl+W when no subwindow is open.
+          Close (Window);
         else
           Call_Parent_Method;
         end if;
@@ -633,7 +655,7 @@ package body LEA_GWin.MDI_Main is
       when IDM_HAC_options =>
         LEA_GWin.Options.On_HAC_Options (Window);
       when IDM_Language_options =>
-        LEA_GWin.Language.On_Language_Options (Window);
+        LEA_GWin.Options.On_General_Options (Window);
       when IDM_ABOUT =>
         Modal_Dialogs.Show_About_Box (Window);
       when IDM_Quick_Help =>
@@ -657,7 +679,6 @@ package body LEA_GWin.MDI_Main is
       when IDM_Go_to_other_File =>
         Window.Open_Child_Window_And_Load (GU2G (Window.memo_other_file));
       when others =>
-        --  We have perhaps a MRU (most recently used) file entry.
         for i_mru in Window.MRU.ID_Menu'Range loop
           if Item = Window.MRU.ID_Menu (i_mru) then
             Open_Child_Window_And_Load
@@ -695,7 +716,6 @@ package body LEA_GWin.MDI_Main is
             end if;
 
           when file_synch_timer_id =>
-            --  NB: we check already file synchronization on On_Focus.
             null;
 
           when console_pipe_refresh_timer_id =>
@@ -712,15 +732,12 @@ package body LEA_GWin.MDI_Main is
         null;
     end case;
 
-    --  Call parent method
     GWindows.Windows.MDI.MDI_Main_Window_Type (Window).On_Message
       (message,
        wParam,
        lParam,
        Return_Value);
   end On_Message;
-
-  -------------
 
   overriding procedure On_Close
     (Window    : in out MDI_Main_Type;
@@ -736,33 +753,26 @@ package body LEA_GWin.MDI_Main is
     end if;
 
     My_MDI_Close_All (Window);
-    --  ^ Don't forget to save unsaved files !
-    --  Operation can be cancelled by user for one unsaved picture.
     Can_Close := Window.Success_in_enumerated_close;
-    --
+
     if Can_Close then
       for m in Window.MRU.Item'Range loop
         options.mru (m) :=
           (name => Window.MRU.Item (m).Name,
            line => Window.MRU.Item (m).Line);
       end loop;
-      --
-      --  !! Trick to remove a strange crash on Destroy_Children
-      --  !! on certain Windows platforms - 29-Jun-2012
+
       GWindows.Base.On_Exception_Handler (Handler => null);
-      --
+
       GWindows.Timers.Kill_Timer (Window, search_box_timer_id);
       GWindows.Timers.Kill_Timer (Window, file_synch_timer_id);
       GWindows.Timers.Kill_Timer (Window, console_pipe_refresh_timer_id);
     end if;
   end On_Close;
 
-  --  Menus of MDI main *and* all children need to have their "View" menu up-to-date.
-  --
   procedure Update_View_Menu (m : Menu_Type; o : LEA_Common.User_options.Option_Pack_Type) is
     use LEA_Resource_GUI;
   begin
-
     case o.view_mode is
       when Notepad =>
         Check (m, Command, IDM_Notepad_view, True);
@@ -802,7 +812,6 @@ package body LEA_GWin.MDI_Main is
         Update_MRU_Menu (cw.mdi_root.MRU, cw.menu.Popup_0001);
         Update_View_Menu (cw.menu.Main, options);
         LEA_GWin.Language.Apply_Language_Child (cw.menu);
-        --  Update_Toolbar_Menu(cw.View_menu, cw.MDI_Root.Floating_toolbars);
       end;
     end if;
   end Update_Common_Menus_Child;
@@ -810,7 +819,7 @@ package body LEA_GWin.MDI_Main is
   procedure Update_Common_Menus
     (Window         : in out MDI_Main_Type;
      top_entry_name :        GString := "";
-     top_entry_line :        Integer := -1)    --  When unknown, -1; otherwise: last visited line
+     top_entry_line :        Integer := -1)
   is
     use Office_Applications;
   begin
@@ -819,15 +828,19 @@ package body LEA_GWin.MDI_Main is
     end if;
     Update_MRU_Menu (Window.MRU, Window.Menu.Popup_0001);
     Update_View_Menu (Window.Menu.Main, options);
-    --  Update_Toolbar_Menu(Window.View_menu, Window.Floating_toolbars);
+    LEA_GWin.Language.Apply_Language (Window.Menu, Window);
+
     MDI_Client_Window (Window).Enumerate_Children (Update_Common_Menus_Child'Access);
   end Update_Common_Menus;
 
   procedure Update_Title (Window : in out MDI_Main_Type) is
-    use type GString_Unbounded;
   begin
-    if Window.Project_File_Name = "" then
-      Window.Text ("LEA - [Projectless]");
+    if GU2G (Window.Project_File_Name)'Length = 0 then
+      if LEA_Common.User_options.options.ui_language = LEA_Common.User_options.Spanish then
+        Window.Text ("LEA - [Sin proyecto]");
+      else
+        Window.Text ("LEA - [Projectless]");
+      end if;
     else
       Window.Text ("LEA - [" & GU2G (Window.Project_Short_Name) & ']');
     end if;
@@ -847,14 +860,11 @@ package body LEA_GWin.MDI_Main is
     MDI_Client_Window (Window).Enumerate_Children (Search_on_focused_editor'Unrestricted_Access);
   end Perform_Search;
 
-  --  The operation reciprocal to Memorize_Splitters is done in On_Size.
-  --
   procedure Memorize_Splitters (Window : in out MDI_Main_Type) is
     p : Float;
   begin
     case options.view_mode is
       when Notepad =>
-        --  Do nothing about project tree splitter: the panel is invisible and not used
         null;
       when Studio =>
         options.project_tree_portion :=
@@ -864,12 +874,9 @@ package body LEA_GWin.MDI_Main is
     p :=
       Float (Window.Message_Panel.Height) /
       Float (Window.Client_Area_Height - Window.Tool_Bar.Height);
-    p := Float'Max (0.1, p);  --  Avoid complete disappearance
-    p := Float'Min (0.9, p);  --  Avoid eating up whole window
+    p := Float'Max (0.1, p);
+    p := Float'Min (0.9, p);
     options.message_list_portion := p;
-    --
-    --  NB: the splitter for subprogram tree is part of child window and
-    --  memorized at child level.
   end Memorize_Splitters;
 
   procedure Update_Theme (Window : in out MDI_Main_Type) is

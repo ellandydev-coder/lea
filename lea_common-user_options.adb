@@ -2,6 +2,15 @@ with Ada.Strings.Wide_Fixed;
 
 package body LEA_Common.User_options is
 
+  function Tr (En, Es : Wide_String) return Wide_String is
+  begin
+    if options.ui_language = Spanish then
+      return Es;
+    else
+      return En;
+    end if;
+  end Tr;
+
   procedure Toggle_show_special (o : in out Option_Pack_Type) is
   begin
     if o.show_special = Show_special_symbol_mode'Last then
@@ -146,7 +155,7 @@ package body LEA_Common.User_options is
             when tree_portion =>
               R (opt.tree_portion'Wide_Image);
             when project_tree_portion =>
-              R (opt.tree_portion'Wide_Image);
+              R (opt.project_tree_portion'Wide_Image);
             when message_list_portion =>
               R (opt.message_list_portion'Wide_Image);
             when subprogram_tree_portion =>

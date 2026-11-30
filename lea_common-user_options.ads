@@ -68,6 +68,11 @@ package LEA_Common.User_options is
   --  Global options
   options : LEA_Common.User_options.Option_Pack_Type;
 
+  --  Returns `En` or `Es` depending on the current UI language.
+  --  Note: the arguments are evaluated in any case, so `Tr` must be
+  --  used only with plain string literals (not with side effects).
+  function Tr (En, Es : Wide_String) return Wide_String;
+
   procedure Toggle_show_special (o : in out Option_Pack_Type);
 
   -----------------

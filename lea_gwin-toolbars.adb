@@ -1,5 +1,6 @@
 with LEA_Resource_GUI,
-     LEA_Common.Color_Themes;
+     LEA_Common.Color_Themes,
+     LEA_GWin.Language;
 
 with GWindows.Base,
      GWindows.Menus,
@@ -54,6 +55,9 @@ package body LEA_GWin.Toolbars is
     tb.Set_Extended_Style (TBSTYLE_EX_MIXEDBUTTONS);
 
     Create_Full_Menu (Fake_Menu);
+    --  Tool tips are copies of the menu texts: translate them
+    --  according to the current UI language.
+    LEA_GWin.Language.Apply_Language_Child (Fake_Menu);
     Add_Button_with_Tip  (0, IDM_New_File);
     Add_Button_with_Tip  (1, IDM_Open_File);
     Add_Button_with_Tip  (2, IDM_Save_File);

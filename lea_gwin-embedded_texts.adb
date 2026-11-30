@@ -1,4 +1,4 @@
-with LEA_Common.Syntax;
+﻿with LEA_Common.Syntax;
 
 with LEA_GWin.MDI_Child;
 

@@ -1,4 +1,5 @@
-with LEA_Common.Color_Themes;
+﻿with LEA_Common.Color_Themes,
+     LEA_Common.User_options;
 
 with LEA_GWin.MDI_Child,
      LEA_GWin.MDI_Main;
@@ -16,6 +17,9 @@ with Ada.Text_IO;
 package body LEA_GWin.Tabs is
 
   use GWindows.Menus;
+
+  function Tr (En, Es : Wide_String) return Wide_String
+    renames LEA_Common.User_options.Tr;
 
   function Item_under_Mouse_Cursor (Control : in out LEA_Tab_Bar_Type) return Integer is
     (Control.Item_At_Position
@@ -43,7 +47,10 @@ package body LEA_GWin.Tabs is
       begin
         Control.tips.Add_Tool_Tip
           (Control,
-           (if fn'Length = 0 then "No file yet" else "File: " & fn));
+           (if fn'Length = 0 then
+              Tr ("No file yet", "Sin archivo")
+            else
+              Tr ("File: ", "Archivo: ") & fn));
       end;
     end if;
   end Refresh_Tool_Tip;
@@ -60,8 +67,11 @@ package body LEA_GWin.Tabs is
     use LEA_Resource_GUI;
     use LEA_Common.Color_Themes;
   begin
-    Append_Item (Control.context_menu, "Close", IDM_Close);
-    Append_Item (Control.context_menu, "Open containing &folder", IDM_Open_Containing_Folder);
+    Append_Item (Control.context_menu, Tr ("Close", "Cerrar"), IDM_Close);
+    Append_Item
+      (Control.context_menu,
+       Tr ("Open containing &folder", "Abrir &carpeta contenedora"),
+       IDM_Open_Containing_Folder);
     Control.Background_Color (Color_Convert (Theme_Color (tab_bar_background)));
     Control.Tab_Colors (Background_Color                  => Color_Convert (Theme_Color (tab_bar_background)),
                         Background_Selected_Color         => Color_Convert (Theme_Color (tab_background_selected)),
@@ -142,6 +152,16 @@ package body LEA_GWin.Tabs is
     end loop;
     return -1;
   end Tab_Index;
+
+  procedure Refresh_Language (Control : in out LEA_Tab_Bar_Type) is
+  begin
+    if Count (Control.context_menu) >= 2 then
+      Text (Control.context_menu, Position, 1, Tr ("Close", "Cerrar"));
+      Text
+        (Control.context_menu, Position, 2,
+         Tr ("Open containing &folder", "Abrir &carpeta contenedora"));
+    end if;
+  end Refresh_Language;
 
   procedure Update_Theme (Control : in out LEA_Tab_Bar_Type'Class) is
     use LEA_Common.Color_Themes;
