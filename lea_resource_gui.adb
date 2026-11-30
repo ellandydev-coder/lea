@@ -111,6 +111,7 @@ package body LEA_Resource_GUI is
     Append_Item (New_Menu.Popup_0006, "&Notepad view", IDM_Notepad_view);
     Append_Item (New_Menu.Popup_0006, "&Studio view", IDM_Studio_view);
     State (New_Menu.Popup_0006, Command, IDM_Studio_view, Disabled);
+    Append_Item (New_Menu.Popup_0006, "Reset layout", IDM_Reset_layout);
     Append_Separator (New_Menu.Popup_0006);
     Append_Item (New_Menu.Popup_0006, "&HAC / projectless mode", IDM_HAC_Mode);
     Append_Item (New_Menu.Popup_0006, "&GNAT mode", IDM_GNAT_Mode);
@@ -222,6 +223,7 @@ package body LEA_Resource_GUI is
     Append_Item (New_Menu.Popup_0006, "&Notepad view", IDM_Notepad_view);
     Append_Item (New_Menu.Popup_0006, "&Studio view", IDM_Studio_view);
     State (New_Menu.Popup_0006, Command, IDM_Studio_view, Disabled);
+    Append_Item (New_Menu.Popup_0006, "Reset layout", IDM_Reset_layout);
     Append_Separator (New_Menu.Popup_0006);
     Append_Item (New_Menu.Popup_0006, "&HAC / projectless mode", IDM_HAC_Mode);
     Append_Item (New_Menu.Popup_0006, "&GNAT mode", IDM_GNAT_Mode);

@@ -133,6 +133,7 @@ package body LEA_GWin.I18N is
           when IDM_HAC_Mode                => return "Modo sin proyecto / &HAC";
           when IDM_GNAT_Mode               => return "Modo &GNAT";
           when IDM_Alire_Mode              => return "Modo &Alire";
+          when IDM_Reset_layout            => return "&Restablecer dise" & O_Acute & "no";
 
           --  Opciones
           when IDM_General_options         => return "Opciones &generales";
@@ -202,6 +203,7 @@ package body LEA_GWin.I18N is
           when IDM_HAC_Mode                => return "&HAC / projectless mode";
           when IDM_GNAT_Mode               => return "&GNAT mode";
           when IDM_Alire_Mode              => return "&Alire mode";
+          when IDM_Reset_layout            => return "&Reset layout";
 
           --  Options
           when IDM_General_options         => return "&General options";

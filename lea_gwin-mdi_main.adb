@@ -8,6 +8,7 @@ with LEA_GWin.Check_Changed_Files,
      LEA_GWin.Messages.IO_Pipe,
      LEA_GWin.Modal_Dialogs,
      LEA_GWin.Options,
+     LEA_GWin.Persistence,
      LEA_GWin.Project_Tree,
      LEA_GWin.Toolbars;
 
@@ -666,6 +667,8 @@ package body LEA_GWin.MDI_Main is
         Change_View (Window, Notepad, force => False);
       when IDM_Studio_view =>
         Change_View (Window, Studio, force => False);
+      when IDM_Reset_layout =>
+        Reset_Layout (Window);
       when IDM_HAC_Mode =>
         Change_Mode (Window, HAC_mode);
       when IDM_GNAT_Mode =>
@@ -878,6 +881,27 @@ package body LEA_GWin.MDI_Main is
     p := Float'Min (0.9, p);
     options.message_list_portion := p;
   end Memorize_Splitters;
+
+  procedure Reset_Layout (Window : in out MDI_Main_Type) is
+    use LEA_Common.User_options;
+  begin
+    --  Proporciones por defecto de los separadores:
+    options.tree_portion            := 0.25;
+    options.project_tree_portion    := 0.25;
+    options.message_list_portion    := 0.20;
+    options.subprogram_tree_portion := 0.25;
+    --  Posición y tamaño de la ventana: que se vuelvan a centrar.
+    options.win_left   := use_default;
+    options.win_top    := use_default;
+    options.win_width  := use_default;
+    options.win_height := use_default;
+    options.MDI_main_maximized    := True;
+    options.MDI_childen_maximized := True;
+    --  Reaplicar las proporciones en la ventana actual:
+    Window.On_Size (Window.Width, Window.Height);
+    --  Guardar para el próximo arranque:
+    LEA_GWin.Persistence.Blockwise_IO.Save (options);
+  end Reset_Layout;
 
   procedure Update_Theme (Window : in out MDI_Main_Type) is
     use LEA_Common.Color_Themes;

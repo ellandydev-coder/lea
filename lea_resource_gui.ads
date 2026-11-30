@@ -629,6 +629,7 @@ type Option_box_Type is new Window_Type with record
   Remarks_Level_2_Button          : constant :=  40120;
   IDM_HAC_options                 : constant :=  40121;
   IDM_Alire_Mode                  : constant :=  40122;
+  IDM_Reset_layout                : constant :=  40123;
 
   --  ** Some helper utilities (spec).
 

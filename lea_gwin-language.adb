@@ -167,6 +167,7 @@ package body LEA_GWin.Language is
       Set_Cmd (Popup_0006, IDM_HAC_Mode);
       Set_Cmd (Popup_0006, IDM_GNAT_Mode);
       Set_Cmd (Popup_0006, IDM_Alire_Mode);
+      Set_Cmd (Popup_0006, IDM_Reset_layout);
 
       Set_Cmd (Popup_0007, IDM_General_options);
       Set_Cmd (Popup_0007, IDM_HAC_options);

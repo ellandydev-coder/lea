@@ -159,6 +159,11 @@ package LEA_GWin.MDI_Main is
   --  resize. Time is to record the proportions.
   procedure Memorize_Splitters (Window : in out MDI_Main_Type);
 
+  --  Restablece el diseño de la ventana (proporciones de los paneles,
+  --  posición, tamaño y estado maximizado) a los valores por defecto,
+  --  lo aplica en caliente y lo guarda para el próximo arranque.
+  procedure Reset_Layout (Window : in out MDI_Main_Type);
+
   procedure Update_Theme (Window : in out MDI_Main_Type);
 
 end LEA_GWin.MDI_Main;
